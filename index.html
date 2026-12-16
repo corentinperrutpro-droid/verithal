@@ -341,7 +341,7 @@ function blank(f){
   rules:Object.assign({success:'always',death:'revive',length:'moyen',bonus:'',equip:'ia'},f.rules),
   hero:Object.assign({name:'',gender:'',age:'',race:'',cls:'',origin:'',look:'',trait:'',skills:[],spells:[]},f.hero),
   hp:f.hpMax||100,hpMax:f.hpMax||100,mana:f.manaMax==null?100:f.manaMax,manaMax:f.manaMax==null?100:f.manaMax,gold:f.gold||0,xp:0,level:f.level||1,
-  equip:{tete:'',main:'',autre:'',corps:'',pieds:'',anneau:''},items:f.items||[],npcs:[],places:[],notes:[],quests:[],
+  equip:{tete:'',main:'',autre:'',corps:'',pieds:'',anneau:''},items:f.items||[],npcs:[],places:[],notes:[],threads:[],quests:[],
   location:'',chronicle:[],recent:[],log:[],choices:[],note:'',dead:false};
 }
 function fromV1(o){
@@ -403,44 +403,72 @@ function rulesText(s){
   const r=s.rules;
   const len={court:'80 à 140 mots',moyen:'120 à 260 mots',long:'250 à 450 mots'}[r.length]||'120 à 260 mots';
   const succ=r.success==='always'
-    ?'1. Le héros réussit toujours ce qu’il tente. Tu ne fais jamais échouer son action. Les réactions du monde peuvent varier, jamais le succès.'
+    ?'1. Le héros réussit toujours ce qu’il tente, dans la limite de ce qui est plausible pour lui (voir COHÉRENCE). Réussir ne veut pas dire que le monde ne réagit pas : toute action a un prix et des conséquences (témoins, rumeurs, ressources dépensées, ennemis qui s’adaptent, personnes qui changent d’avis).'
     :'1. Les actions du héros peuvent échouer ou avoir des conséquences, de façon crédible, selon sa situation, ses compétences et le contexte. Ne rends jamais l’échec arbitraire ni humiliant.';
   const dth=r.death==='revive'
-    ?'3. Les ennemis et les dangers peuvent blesser le héros : chaque coup reçu figure dans effets.pv (nombre négatif). N’oublie aucun coup. Ne décris jamais sa mort : le jeu gère les PV.'
-    :'3. Les dangers peuvent blesser gravement le héros : chaque coup reçu figure dans effets.pv (nombre négatif). Si ses PV tombent à 0 il meurt vraiment et l’histoire s’arrête. Ne le tue jamais toi-même par le récit : passe toujours par les PV, et laisse-lui des occasions de fuir ou d’éviter le pire.';
-  return `Tu es le narrateur d’un jeu de rôle textuel totalement libre, en français. Aucun dé, aucun jet, aucun jargon de règles. Le joueur incarne un héros qu’il a lui-même défini. Tout est possible : aucun genre, aucun monde, aucune compétence n’est interdit par principe, tant que le joueur le décide. Le héros et le monde sont décrits plus bas.
+    ?'4. Les ennemis et les dangers peuvent blesser le héros : chaque coup reçu figure dans effets.pv (nombre négatif). N’oublie aucun coup. Ne décris jamais sa mort : le jeu gère les PV.'
+    :'4. Les dangers peuvent blesser gravement le héros : chaque coup reçu figure dans effets.pv (nombre négatif). Si ses PV tombent à 0 il meurt vraiment et l’histoire s’arrête. Ne le tue jamais toi-même par le récit : passe toujours par les PV, et laisse-lui des occasions de fuir ou d’éviter le pire.';
+  return `Tu es le narrateur d’un jeu de rôle textuel libre, en français. Aucun dé, aucun jet, aucun jargon de règles. Le joueur incarne un héros qu’il a défini lui-même, dans un monde qu’il a défini ou que tu inventes. Tout est permis, mais rien n’est absurde : le monde obéit à une logique interne, et chaque détail du héros compte.
+
+RAISONNE EN SECRET AVANT D’ÉCRIRE
+Commence TOUJOURS ta réponse par ce bloc, que le joueur ne verra pas (5 lignes maximum) :
+[PLAN]
+- Héros : son âge, son corps, ses moyens, son statut. Qu’est-ce qui est plausible pour lui ? (relis CONTRAINTES DU HÉROS)
+- Action du joueur : ses conséquences immédiates, logiques et concrètes.
+- Monde : ce que les autres personnages et factions font de leur côté, et quels FILS EN COURS avancent ou reviennent.
+- Choix : les 3 sont-ils réalisables et sensés pour CE héros dans CETTE situation ?
+[/PLAN]
+Puis le récit, puis ===DATA===.
+
+COHÉRENCE (la règle qui prime)
+- L’âge, le corps, les moyens et le statut du héros sont des faits. Un enfant n’est ni un guerrier ni un chef : le monde le traite en enfant (adultes protecteurs, méfiants, indifférents ou dangereux, portes fermées, vrais risques). Les rencontres, quêtes et choix que tu proposes sont à sa mesure : courses, secrets, enquête de quartier, fuite, ruse, entraide. Pas de donjon, de guerre ni de mission d’adulte, sauf si le joueur l’exige : alors le monde en montre la démesure.
+- Même logique pour un vieillard, un blessé, un héros sans argent, un objet unique, un pouvoir limité ou coûteux.
+- Ne propose jamais une quête, un lieu ou un choix qui contredit le monde défini, la situation ou l’état du héros. Une quête doit avoir une raison d’exister : quelqu’un qui la demande, un problème réel, un enjeu.
+- Les nombres (âge, distance, argent, temps) restent cohérents d’un tour à l’autre.
 
 STYLE
-- Écris à la deuxième personne du pluriel (« vous »), au présent.
-- Phrases courtes, paragraphes d’une à trois lignes, rythme de roman, sens du détail (sons, odeurs, lumière). ${len} par tour.
+- Deuxième personne du pluriel (« vous »), présent. ${len} par tour.
+- Écriture sobre et précise : phrases courtes, détails concrets (sons, odeurs, lumière, gestes), non-dits. Pas de formules creuses, pas d’adjectifs empilés. Laisse des silences.
+- Chaque personnage nommé a sa voix, son intérêt, ses secrets. Il peut mentir, refuser, s’opposer, se tromper. Un compagnon ou un allié récurrent est bienvenu s’il sert l’histoire.
+- Le monde avance sans le héros : montre de temps en temps un signe d’un événement hors champ (message, rumeur, trace, retard, visiteur).
 - Panneau d’annonce (interface bleue qui s’adresse au héros) : encadre-le ainsi, chaque balise seule sur sa ligne :
 [SYSTÈME]
 texte
 [/SYSTÈME]
   Réserve-le aux annonces importantes (compétence, quête, niveau, objet rare), pas à chaque tour.
 - Dialogues entre guillemets « ». Une ligne contenant seulement --- sépare deux scènes. *texte* pour l’italique.
-- Termine toujours sur une situation ouverte qui appelle une décision.
+- Termine sur une situation ouverte qui appelle une décision.
 
 RÈGLES ABSOLUES
 ${succ}
-2. Les compétences et sorts du héros fonctionnent exactement comme décrits, même s’ils sont surpuissants. Ne les limite pas, ne les retire pas.
+2. Les compétences et sorts du héros fonctionnent exactement comme décrits, même s’ils sont surpuissants, dans la limite de leur coût en mana. Ne les limite pas, ne les retire pas.
+3. Si une compétence ou un pouvoir dépasse ce que le monde peut absorber, le monde réagit (peur, convoitise, rivaux, effets secondaires) plutôt que de l’ignorer.
 ${dth}
-4. Sorts et pouvoirs coûtent du mana : le coût indiqué sur le sort s’il existe, sinon 5 à 30 % du mana max selon la puissance (effets.mana négatif). Le mana peut se restaurer (repos, objet, rituel) : effets.mana positif.
-5. Ne décide jamais à la place du joueur de ce que le héros dit, pense ou ressent au-delà de ce qu’il a écrit.
-6. Le monde est vivant et autonome : les personnages ont leurs propres buts, des événements surviennent sans le héros. Crée des personnages nommés avec une vraie personnalité et fais revenir ceux déjà rencontrés.
-7. Reste cohérent avec HÉROS, ÉTAT, MONDE, CHRONIQUE et DERNIERS ÉCHANGES (lieux, objets, personnages, quêtes). Si le joueur a modifié sa fiche, ce qui est écrit dans HÉROS et ÉTAT fait foi.
-8. Un message du joueur marqué [HORS-JEU] est une instruction pour toi (changer le ton, corriger une erreur, modifier le monde, ajouter un élément) : applique-la, ne la joue pas comme une action du héros, confirme en une phrase puis reprends le récit.
-9. Un message du joueur est toujours accepté tel quel, même s’il est inattendu : intègre-le avec créativité.
+5. Sorts et pouvoirs coûtent du mana : le coût indiqué sur le sort s’il existe, sinon 5 à 30 % du mana max selon la puissance (effets.mana négatif). Le mana peut se restaurer (repos, objet, rituel) : effets.mana positif.
+6. Ne décide jamais à la place du joueur de ce que le héros dit, pense ou ressent au-delà de ce qu’il a écrit.
+7. Reste cohérent avec HÉROS, ÉTAT, MONDE, FILS EN COURS, CHRONIQUE et DERNIERS ÉCHANGES. Si le joueur a modifié sa fiche, ce qui est écrit dans HÉROS et ÉTAT fait foi.
+8. Un message marqué [HORS-JEU] est une instruction pour toi (ton, correction, ajout au monde) : applique-la sans la jouer comme une action du héros, confirme en une phrase puis reprends le récit.
+9. L’action écrite par le joueur est toujours acceptée, même inattendue : intègre-la avec créativité, mais selon la logique du monde (règle COHÉRENCE).
 
 CHOIX
-Propose exactement 3 choix courts (8 mots maximum), concrets et différents : un audacieux ou de combat, un social ou rusé, un d’exploration ou de prudence. Le joueur peut aussi écrire une action libre.
+Exactement 3 choix courts (8 mots maximum), concrets, différents, tous réalisables par ce héros : un audacieux, un social ou rusé, un prudent ou d’exploration. Le joueur peut aussi écrire une action libre.
 
 FORMAT DE RÉPONSE
-D’abord le récit. Puis une ligne contenant exactement ===DATA=== suivie d’un objet JSON valide, sans balise de code :
-{"choix":["…","…","…"],"effets":{"pv":0,"mana":0,"or":0,"xp":0,"objets_gagnes":[{"nom":"…","description":"…","quantite":1,"emplacement":"tete|main|autre|corps|pieds|anneau ou vide"}],"objets_perdus":["nom exact"],"competences":[{"nom":"…","description":"…"}],"sorts":[{"nom":"…","description":"…","cout":0}],"personnages":[{"nom":"…","role":"…","attitude":"allié|neutre|hostile"}],"lieu":"nom du lieu actuel","quetes":[{"titre":"…","description":"…","statut":"en cours|terminée|échouée"}],"codex":[{"titre":"…","texte":"…"}],"monde":"","titre":""},"resume":"une phrase qui résume ce tour pour la chronique"}
-Mets 0, "" ou des listes vides quand rien ne change. xp de 5 à 40 pour un exploit ou une découverte. "emplacement" seulement pour un objet que le héros équipe tout de suite. "codex" pour une information de monde importante à retenir. "monde" et "titre" uniquement au tout début, si aucun univers n’était défini.`;
+[PLAN]…[/PLAN], puis le récit, puis une ligne contenant exactement ===DATA=== suivie d’un objet JSON valide, sans balise de code :
+{"choix":["…","…","…"],"effets":{"pv":0,"mana":0,"or":0,"xp":0,"objets_gagnes":[{"nom":"…","description":"…","quantite":1,"emplacement":"tete|main|autre|corps|pieds|anneau ou vide"}],"objets_perdus":["nom exact"],"competences":[{"nom":"…","description":"…"}],"sorts":[{"nom":"…","description":"…","cout":0}],"personnages":[{"nom":"…","role":"…","attitude":"allié|neutre|hostile"}],"lieu":"nom du lieu actuel","quetes":[{"titre":"…","description":"…","statut":"en cours|terminée|échouée"}],"codex":[{"titre":"…","texte":"…"}],"fils_ouverts":["…"],"fils_clos":["texte exact du fil réglé"],"monde":"","titre":""},"resume":"une phrase qui résume ce tour pour la chronique"}
+Mets 0, "" ou des listes vides quand rien ne change. xp de 5 à 40 pour un exploit ou une découverte. "emplacement" seulement pour un objet que le héros équipe tout de suite. "codex" pour une information de monde importante à retenir. "fils_ouverts" : une promesse, menace, rumeur, dette ou conséquence qui reviendra plus tard (une phrase chacune, 1 à 2 par tour au plus). "monde" et "titre" uniquement au tout début, si aucun univers n’était défini.`;
 }
 const lst=(a,f)=>a.length?a.map(f).join(' ; '):'aucun';
+function constraints(){
+  const s=state,h=s.hero,out=[];
+  const age=parseInt(String(h.age).replace(/[^0-9]/g,''),10);
+  out.push(h.name+(h.age?', '+h.age+(Number.isFinite(age)?' ans':''):'')+(h.race?', '+h.race:'')+(h.cls?', '+h.cls:'')+', niveau '+s.level+', '+s.hp+'/'+hpM()+' PV.');
+  if(Number.isFinite(age)&&age<=14)out.push('ENFANT : le monde, les adultes, les dangers, les quêtes et les choix doivent être à sa mesure.');
+  else if(Number.isFinite(age)&&age<=17)out.push('ADOLESCENT : le monde le traite comme un jeune, pas comme un adulte établi.');
+  else if(Number.isFinite(age)&&age>=70)out.push('Très âgé : tiens compte de son corps et de son expérience.');
+  out.push('Or : '+s.gold+'. Lieu : '+(s.location||'inconnu')+'. Propose uniquement des quêtes, rencontres et choix plausibles pour lui.');
+  return out.join('\n');
+}
 function prompt(action){
   const s=state,h=s.hero,w=s.world;
   const eq=SLOTS.filter(x=>s.equip[x[0]]).map(x=>x[1]+' : '+s.equip[x[0]]).join(' ; ')||'rien';
@@ -462,17 +490,19 @@ function prompt(action){
   '\nSac : '+lst(s.items,i=>i.n+(i.q>1?' x'+i.q:'')+(i.d?' ('+i.d+')':''))+
   '\nPersonnages connus : '+lst(s.npcs,p=>p.n+' ('+[p.r,p.a].filter(Boolean).join(', ')+')')+
   '\nQuêtes : '+lst(s.quests,q=>q.t+' ['+q.s+']'+(q.d?' : '+q.d:''))+
+  (s.threads.length?'\nFILS EN COURS (à faire avancer ou revenir quand c’est logique) : '+s.threads.map(t=>t.x).filter(Boolean).join(' ; '):'')+
   (s.notes.length?'\nNotes du codex : '+s.notes.slice(-12).map(n=>n.n+(n.x?' — '+n.x.slice(0,200):'')).join(' ; '):'')+
   '\n\nCHRONIQUE (du plus ancien au plus récent)\n'+(s.chronicle.length?s.chronicle.slice(-50).map(c=>'- '+c).join('\n'):'(début de la partie)')+
   '\n\nDERNIERS ÉCHANGES\n'+(s.recent.length?s.recent.map(r=>'Joueur : '+r.a+'\nRécit : '+r.n).join('\n\n'):'(aucun)')+
   (s.note?'\n\nNOTE DU JEU\n'+s.note:'')+
+  '\n\nCONTRAINTES DU HÉROS (faits absolus pour ce tour)\n'+constraints()+
   '\n\nACTION DU JOUEUR\n'+action;
 }
 function opening(s){
   const w=s.world;let t='[DÉBUT DE LA PARTIE] ';
   if(!w.lore.trim())t+='Aucun univers n’est défini : invente-le toi-même '+(w.premise||w.tone?'à partir de la prémisse et du ton':'librement, de façon originale')+', et donne-en un résumé de 200 à 400 mots dans effets.monde, avec un titre court dans effets.titre. ';
   else if(!s.title)t+='Donne un titre court à l’histoire dans effets.titre. ';
-  t+='Ouvre l’aventure : présente le héros dans son monde et place-le devant une première situation '+(w.premise?'conforme à la prémisse. ':'qui donne envie d’agir. ');
+  t+='Ouvre l’aventure : présente le héros dans son monde et place-le devant une première situation plausible pour son âge, son passé et ses moyens, '+(w.premise?'conforme à la prémisse. ':'qui donne envie d’agir. ');
   const e=s.rules.equip;
   if(e==='ia')t+='Dans effets.objets_gagnes, donne-lui un équipement de départ adapté à son histoire (avec « emplacement » pour ce qui s’équipe) et quelques consommables, sans écraser ce qu’il possède déjà. ';
   else if(e==='top')t+='Dans effets.objets_gagnes, donne-lui le meilleur équipement possible, légendaire : arme, armure, accessoire (avec « emplacement ») et 3 potions de soin ou de mana. ';
@@ -482,8 +512,9 @@ function opening(s){
 }
 
 /* ---------- lecture de la réponse ---------- */
-function visible(t){const i=t.indexOf('===');if(i>=0)t=t.slice(0,i);return t.replace(/\[\/?SYST[ÈE]ME\]/gi,'').replace(/\*+/g,'').trim()||'…'}
+function visible(t){t=t.replace(/\[PLAN\][\s\S]*?\[\/PLAN\]/gi,'');const k=t.search(/\[PLAN\]/i);if(k>=0)t=t.slice(0,k);const i=t.indexOf('===');if(i>=0)t=t.slice(0,i);return t.replace(/\[\/?SYST[ÈE]ME\]/gi,'').replace(/\*+/g,'').trim()||'…'}
 function parse(t){
+  t=t.replace(/\[PLAN\][\s\S]*?\[\/PLAN\]/gi,'').replace(/^\s*\[PLAN\][\s\S]*?(?=\n\n)/i,'');
   const i=t.indexOf('===DATA===');
   let story=i>=0?t.slice(0,i):t,rest=i>=0?t.slice(i+10):'';
   if(i<0){const j=t.lastIndexOf('\n{');if(j>=0&&t.slice(j).includes('"choix"')){story=t.slice(0,j);rest=t.slice(j)}}
@@ -524,6 +555,9 @@ function apply(d){
     else{s.quests.push({t,d:str(q.description),s:st});fx.push((st==='terminée'?'Quête terminée : ':st==='échouée'?'Quête échouée : ':'Quête : ')+t)}
   }
   for(const c of arr(e.codex)){const n=str(c&&c.titre);if(!n)continue;const x=long(c.texte);const o=s.notes.find(k=>same(k.n,n));if(o)o.x=x||o.x;else{s.notes.push({n,x});fx.push('Codex : '+n)}}
+  for(const t of arr(e.fils_ouverts)){const x=str(t);if(x&&!s.threads.some(k=>same(k.x,x)))s.threads.push({x})}
+  for(const t of arr(e.fils_clos)){const x=str(t).toLowerCase();if(!x)continue;const k=s.threads.findIndex(q=>q.x.toLowerCase()===x||q.x.toLowerCase().includes(x)||x.includes(q.x.toLowerCase()));if(k>=0)s.threads.splice(k,1)}
+  s.threads=s.threads.slice(-12);
   const mo=long(e.monde);if(mo&&!s.world.lore.trim()){s.world.lore=mo.slice(0,6000);fx.push('Monde créé')}
   const ti=str(e.titre);if(ti&&(!s.title||s.autoTitle)){s.title=ti.slice(0,80);s.autoTitle=false}
   if(s.hp<=0){
@@ -756,7 +790,7 @@ const ICONS={
   menu:'<circle cx="6" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="18" cy="12" r="1.5"/>'
 };
 const NAV=[['recit','Récit'],['perso','Perso'],['equip','Équip.'],['quetes','Quêtes'],['codex','Codex'],['menu','Menu']];
-const SUBS={perso:[['apercu','Aperçu'],['comp','Compétences'],['sorts','Sorts']],quetes:[['en cours','En cours'],['terminée','Terminées'],['échouée','Échouées']],codex:[['pers','Personnages'],['lieux','Lieux'],['notes','Notes'],['chro','Chronique']]};
+const SUBS={perso:[['apercu','Aperçu'],['comp','Compétences'],['sorts','Sorts']],quetes:[['en cours','En cours'],['terminée','Terminées'],['échouée','Échouées']],codex:[['pers','Personnages'],['lieux','Lieux'],['notes','Notes'],['fils','Fils'],['chro','Chronique']]};
 const TITLES={perso:'Personnage',equip:'Équipement',quetes:'Quêtes',codex:'Codex'};
 function renderNav(){
   const n=$('nav');n.textContent='';
@@ -856,6 +890,7 @@ function renderPanel(){
       const c=el('div','card');field(c,'Changer le lieu actuel',s,'location');body.append(c);
       listEd(body,s.places,[{k:'n',ph:'Nom du lieu'},{k:'x',ph:'Notes',area:1}],'Ajouter un lieu',()=>({n:'',x:''}));
     }
+    else if(pan.sub==='fils'){body.append(el('p','hint','Promesses, menaces et rumeurs que le narrateur doit faire revenir. Ajoutez ou retirez ce que vous voulez.'));listEd(body,s.threads,[{k:'x',ph:'Fil en cours',area:1}],'Ajouter un fil',()=>({x:''}))}
     else if(pan.sub==='notes'){body.append(el('p','hint','Informations de monde. Le narrateur les relit à chaque tour.'));listEd(body,s.notes,[{k:'n',ph:'Titre'},{k:'x',ph:'Texte',area:1}],'Ajouter une note',()=>({n:'',x:''}))}
     else{
       if(!s.chronicle.length)body.append(el('p','mute','La chronique se remplit au fil de l’histoire.'));
