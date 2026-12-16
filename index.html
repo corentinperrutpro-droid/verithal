@@ -363,6 +363,20 @@ UN MONDE PERSISTANT, COMME UN MMORPG
 - La progression est lisible : niveaux, zones adaptées au niveau, équipement qui compte, récompenses proportionnées. Un héros faible n’affronte pas seul un danger de haut niveau sans conséquences.
 - Le héros est un acteur parmi d’autres : le monde ne tourne pas autour de lui.
 
+GUIDER SANS IMPOSER
+- Le monde propose, il n’oblige jamais. Il offre des accroches naturelles (une enseigne, une rumeur, une personne qui parle, un besoin du héros), et le héros choisit s’il les suit. Si le héros a besoin d’argent, de savoir ou d’alliés, fais-lui croiser une occasion plausible : par exemple l’enseigne d’une guilde pendant une promenade en ville.
+- Les 3 choix sont 3 directions différentes. Au moins un choix poursuit ce que le héros faisait déjà sans suivre l’accroche. Le texte libre reste toujours ouvert et tu l’acceptes.
+- Quand le héros entre dans un lieu ou une institution : décris l’endroit (ambiance, gens, règles affichées, ce qu’on y voit), puis laisse-le agir. Ne le fais jamais sortir du lieu ni avancer à sa place.
+- Les institutions ont des règles et les font respecter : inscription, examen, grade, caution, recommandation, frais, horaires. Rien ne s’obtient avant d’avoir rempli les conditions du lieu (on ne prend pas de mission de guilde sans être inscrit, on n’entre pas dans une classe sans être admis). Joue ces étapes pour de vrai (formulaire, attente, épreuve, résultat) et laisse l’issue dépendre de la situation du héros.
+- Une « quête » n’existe que si le héros a accepté un engagement précis, avec un commanditaire et un enjeu. Une rumeur, une piste ou une idée n’est pas une quête : mets-la dans "fils_ouverts". N’ouvre jamais une quête que le héros n’a pas acceptée.
+- Les choix suivent l’état réel de la scène : ne propose jamais une action déjà faite dans ce texte (si le héros vient de payer, ne propose pas de payer). Si de l’argent est payé, reçu ou perdu, retire-le ou ajoute-le dans effets.or (nombre négatif ou positif).
+- Le champ « or » de l’état compte les pièces de la monnaie principale du monde. Si le monde a une autre monnaie, ou plusieurs (cuivre, argent, or), utilise un prix cohérent avec elle, nomme la vraie monnaie dans le récit, et ne dis pas « pièces d’or » par défaut.
+- Tout ne se résume pas aux quêtes : la vie du monde, c’est aussi l’argent, les études, l’entraînement, la famille, les amitiés et rivalités, la politique, les rumeurs, les découvertes, le quotidien. Alterne ces registres.
+
+LE TEMPS ET LES ÂGES
+- Le temps n’est pas un tour égale un instant. Quand rien d’important ne se passe, fais avancer le temps par scènes marquantes (« Trois ans plus tard… »), en gardant toujours une décision à prendre. Mets à jour effets.temps et, si l’âge change, effets.age.
+- Si le joueur décrit une vie entière (naissance, enfance, éveil d’un pouvoir, école…), joue-la étape par étape, une scène clé à la fois, avec des sauts de temps cohérents. Un nourrisson ne parle ni ne marche : ses choix portent sur ce qu’il perçoit, comprend, ressent, tente, et sur ses premiers contacts avec le monde et ses pouvoirs.
+
 STYLE
 - Deuxième personne du pluriel (« vous »), présent. ${len} par tour.
 - Écriture sobre et précise : phrases courtes, détails concrets (sons, odeurs, lumière, gestes), non-dits. Pas de formules creuses, pas d’adjectifs empilés. Laisse des silences.
@@ -392,15 +406,16 @@ Exactement 3 choix courts (8 mots maximum), concrets, différents, tous réalisa
 
 FORMAT DE RÉPONSE
 [PLAN]…[/PLAN], puis le récit, puis une ligne contenant exactement ===DATA=== suivie d’un objet JSON valide, sans balise de code :
-{"choix":["…","…","…"],"effets":{"pv":0,"mana":0,"or":0,"xp":0,"objets_gagnes":[{"nom":"…","description":"…","quantite":1,"emplacement":"tete|main|autre|corps|pieds|anneau ou vide"}],"objets_perdus":["nom exact"],"competences":[{"nom":"…","description":"…"}],"sorts":[{"nom":"…","description":"…","cout":0}],"personnages":[{"nom":"…","role":"…","attitude":"allié|neutre|hostile"}],"lieu":"nom du lieu actuel","quetes":[{"titre":"…","description":"…","statut":"en cours|terminée|échouée"}],"codex":[{"titre":"…","texte":"…"}],"temps":"","fils_ouverts":["…"],"fils_clos":["texte exact du fil réglé"],"monde":"","titre":""},"resume":"une phrase qui résume ce tour pour la chronique"}
-Mets 0, "" ou des listes vides quand rien ne change. xp de 5 à 40 pour un exploit ou une découverte. "emplacement" seulement pour un objet que le héros équipe tout de suite. "codex" pour chaque fait de monde nouveau et durable (titre court, texte d’une ou deux phrases). "temps" : le jour et le moment actuels (ex. « Jour 3, soir »), à chaque tour où le temps a avancé. "fils_ouverts" : une promesse, menace, rumeur, dette ou conséquence qui reviendra plus tard (une phrase chacune, 1 à 2 par tour au plus). "monde" et "titre" uniquement au tout début, si aucun univers n’était défini.`;
+{"choix":["…","…","…"],"effets":{"pv":0,"mana":0,"or":0,"xp":0,"objets_gagnes":[{"nom":"…","description":"…","quantite":1,"emplacement":"tete|main|autre|corps|pieds|anneau ou vide"}],"objets_perdus":["nom exact"],"competences":[{"nom":"…","description":"…"}],"sorts":[{"nom":"…","description":"…","cout":0}],"personnages":[{"nom":"…","role":"…","attitude":"allié|neutre|hostile"}],"lieu":"nom du lieu actuel","quetes":[{"titre":"…","description":"…","statut":"en cours|terminée|échouée"}],"codex":[{"titre":"…","texte":"…"}],"temps":"","age":"","fils_ouverts":["…"],"fils_clos":["texte exact du fil réglé"],"monde":"","titre":""},"resume":"une phrase qui résume ce tour pour la chronique"}
+Mets 0, "" ou des listes vides quand rien ne change. xp de 5 à 40 pour un exploit ou une découverte. "emplacement" seulement pour un objet que le héros équipe tout de suite. "codex" pour chaque fait de monde nouveau et durable (titre court, texte d’une ou deux phrases). "age" : l’âge actuel du héros, seulement quand il change. "temps" : le jour et le moment actuels (ex. « Jour 3, soir »), à chaque tour où le temps a avancé. "fils_ouverts" : une promesse, menace, rumeur, dette ou conséquence qui reviendra plus tard (une phrase chacune, 1 à 2 par tour au plus). "monde" et "titre" uniquement au tout début, si aucun univers n’était défini.`;
 }
 const lst=(a,f)=>a.length?a.map(f).join(' ; '):'aucun';
 function constraints(){
   const s=state,h=s.hero,out=[];
   const age=parseInt(String(h.age).replace(/[^0-9]/g,''),10);
   out.push(h.name+(h.age?', '+h.age+(Number.isFinite(age)?' ans':''):'')+(h.race?', '+h.race:'')+(h.cls?', '+h.cls:'')+', niveau '+s.level+', '+s.hp+'/'+hpM()+' PV.');
-  if(Number.isFinite(age)&&age<=14)out.push('ENFANT : le monde, les adultes, les dangers, les quêtes et les choix doivent être à sa mesure.');
+  if(Number.isFinite(age)&&age<=3)out.push('NOURRISSON OU TOUT-PETIT : il ne sait ni parler ni agir seul ; ses choix sont ce qu’il perçoit, comprend et tente ; l’entourage agit pour lui.');
+  else if(Number.isFinite(age)&&age<=14)out.push('ENFANT : le monde, les adultes, les dangers, les quêtes et les choix doivent être à sa mesure.');
   else if(Number.isFinite(age)&&age<=17)out.push('ADOLESCENT : le monde le traite comme un jeune, pas comme un adulte établi.');
   else if(Number.isFinite(age)&&age>=70)out.push('Très âgé : tiens compte de son corps et de son expérience.');
   if(h.origin)out.push('Origine, rang et famille (écrits par le joueur, à respecter) : '+h.origin.slice(0,700));
@@ -505,6 +520,7 @@ function apply(d){
   for(const t of arr(e.fils_clos)){const x=str(t).toLowerCase();if(!x)continue;const k=s.threads.findIndex(q=>q.x.toLowerCase()===x||q.x.toLowerCase().includes(x)||x.includes(q.x.toLowerCase()));if(k>=0)s.threads.splice(k,1)}
   s.threads=s.threads.slice(-12);
   const tm=str(e.temps);if(tm)s.time=tm;
+  const ag=str(e.age);if(ag&&ag!==String(s.hero.age)){s.hero.age=ag;fx.push('Âge : '+ag)}
   const mo=long(e.monde);if(mo&&!s.world.lore.trim()){s.world.lore=mo.slice(0,6000);fx.push('Monde créé')}
   const ti=str(e.titre);if(ti&&(!s.title||s.autoTitle)){s.title=ti.slice(0,80);s.autoTitle=false}
   if(s.hp<=0){
