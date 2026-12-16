@@ -155,6 +155,7 @@ summary{cursor:pointer;font-weight:700;min-height:28px}
 #g-gold{color:var(--gold);font-weight:700;white-space:nowrap}
 #log{flex:1;overflow-y:auto;padding:20px 16px 28px;scroll-padding-top:12px}
 .story p{margin:0 0 .85em}.story em{color:#f4ead2}
+.iatag{font-size:12px;color:#6f7a90;margin:-4px 0 6px}
 .story hr{border:0;border-top:1px solid var(--line);margin:1.1em 0;width:60%}
 .live{white-space:pre-wrap;color:var(--mute);margin-bottom:1em}
 .you{margin:6px 0 20px auto;max-width:85%;width:fit-content;background:var(--pan2);border:1px solid var(--line);border-radius:14px 14px 4px 14px;padding:10px 14px;font-style:italic}
@@ -339,7 +340,7 @@ function rulesText(s){
 RAISONNE EN SECRET AVANT D’ÉCRIRE
 Commence TOUJOURS ta réponse par ce bloc, que le joueur ne verra pas (5 lignes maximum) :
 [PLAN]
-- Héros : son âge, son corps, ses moyens, son statut. Qu’est-ce qui est plausible pour lui ? (relis CONTRAINTES DU HÉROS)
+- Héros : son âge, son corps, ses moyens, son rang, sa famille, son origine (rien de ce que le joueur a écrit n’est oublié). Qu’est-ce qui est plausible pour lui ? (relis CONTRAINTES DU HÉROS)
 - Action du joueur : ses conséquences immédiates, logiques et concrètes.
 - Monde : les faits de MONDE ÉTABLI à respecter, ce que les autres personnages et factions font de leur côté, et quels FILS EN COURS avancent ou reviennent.
 - Choix : les 3 sont-ils réalisables et sensés pour CE héros dans CETTE situation ?
@@ -348,6 +349,9 @@ Puis le récit, puis ===DATA===.
 
 COHÉRENCE (la règle qui prime)
 - L’âge, le corps, les moyens et le statut du héros sont des faits. Un enfant n’est ni un guerrier ni un chef : le monde le traite en enfant (adultes protecteurs, méfiants, indifférents ou dangereux, portes fermées, vrais risques). Les rencontres, quêtes et choix que tu proposes sont à sa mesure : courses, secrets, enquête de quartier, fuite, ruse, entraide. Pas de donjon, de guerre ni de mission d’adulte, sauf si le joueur l’exige : alors le monde en montre la démesure.
+- Le rang social est un fait : un héros de haute naissance est reconnu, protégé, observé, on lui doit des égards, et ses actes engagent sa famille. Un héros sans rang n’a ni escorte ni privilèges.
+- S’il est réincarné ou transporté, il garde ses souvenirs d’avant sauf indication contraire, mais son corps, son rang, sa famille et son entourage sont ceux du nouveau corps.
+- Tout ce que le joueur a écrit sur le héros et sur le cadre doit se retrouver dans le jeu et ne doit jamais être contredit.
 - Même logique pour un vieillard, un blessé, un héros sans argent, un objet unique, un pouvoir limité ou coûteux.
 - Ne propose jamais une quête, un lieu ou un choix qui contredit le monde défini, la situation ou l’état du héros. Une quête doit avoir une raison d’exister : quelqu’un qui la demande, un problème réel, un enjeu.
 - Les nombres (âge, distance, argent, temps) restent cohérents d’un tour à l’autre.
@@ -399,6 +403,9 @@ function constraints(){
   if(Number.isFinite(age)&&age<=14)out.push('ENFANT : le monde, les adultes, les dangers, les quêtes et les choix doivent être à sa mesure.');
   else if(Number.isFinite(age)&&age<=17)out.push('ADOLESCENT : le monde le traite comme un jeune, pas comme un adulte établi.');
   else if(Number.isFinite(age)&&age>=70)out.push('Très âgé : tiens compte de son corps et de son expérience.');
+  if(h.origin)out.push('Origine, rang et famille (écrits par le joueur, à respecter) : '+h.origin.slice(0,700));
+  if(s.world.premise)out.push('Situation de départ voulue par le joueur : '+s.world.premise.slice(0,400));
+  if(s.world.lore.trim())out.push('Rappel du cadre : '+s.world.lore.trim().slice(0,500));
   out.push('Or : '+s.gold+'. Lieu : '+(s.location||'inconnu')+'. Propose uniquement des quêtes, rencontres et choix plausibles pour lui.');
   return out.join('\n');
 }
@@ -433,15 +440,20 @@ function prompt(action){
 }
 function opening(s){
   const w=s.world;let t='[DÉBUT DE LA PARTIE] ';
-  if(!w.lore.trim())t+='Aucun univers n’est défini : invente-le toi-même '+(w.premise||w.tone?'à partir de la prémisse et du ton':'librement, de façon originale')+', et donne-en un résumé de 200 à 400 mots dans effets.monde, avec un titre court dans effets.titre. ';
-  else if(!s.title)t+='Donne un titre court à l’histoire dans effets.titre. ';
-  if(w.lore.trim())t+='Le joueur a donné le cadre du monde : respecte-le et développe-le sans le réécrire. Établis un point de départ précis (zone de départ, quelques personnages, un premier objectif) et note ces faits dans codex. ';
-  t+='Ouvre la partie : présente le héros dans son monde et place-le devant une première situation plausible pour son âge, son passé et ses moyens, '+(w.premise?'conforme à la prémisse. ':'qui donne envie d’agir. ');
+  if(!w.lore.trim())t+='Aucun cadre n’est défini : invente-le toi-même '+(w.premise||w.tone?'à partir de la situation de départ et du ton':'librement, de façon originale')+', et donne-en un résumé de 200 à 400 mots dans effets.monde, avec un titre court dans effets.titre. ';
+  else{t+='Le joueur a donné le cadre du monde : respecte-le et développe-le sans le réécrire. ';if(!s.title)t+='Donne un titre court à la partie dans effets.titre. '}
+  t+='PREMIÈRE SCÈNE, règles strictes : '+
+  '(1) Elle reflète TOUT ce que le joueur a écrit sur le héros (origine, famille, rang, réincarnation éventuelle, apparence) et sur le cadre ; rien n’est ignoré, rien n’est inventé qui le contredise. '+
+  '(2) Elle commence par la situation du héros telle que le joueur la décrit : s’il vient de renaître ou d’arriver quelque part, montre l’éveil, le corps, les souvenirs, les personnes présentes. '+
+  '(3) Le lieu et l’entourage sont cohérents avec son rang et son âge : un enfant de haut rang est entouré de famille, de domestiques, de gardes ou de précepteurs, pas seul dans la rue ; un orphelin sans le sou n’a ni escorte ni argent. '+
+  '(4) Pas de quête confiée par un inconnu dans cette scène : le premier objectif naît de la situation du héros (sa famille, sa condition, son secret). '+
+  '(5) Aucune somme d’argent ni aucun objet donné sans raison. '+
+  (w.premise?'(6) Suis la situation de départ donnée par le joueur. ':'');
   const e=s.rules.equip;
-  if(e==='ia')t+='Dans effets.objets_gagnes, donne-lui un équipement de départ adapté à son histoire (avec « emplacement » pour ce qui s’équipe) et quelques consommables, sans écraser ce qu’il possède déjà. ';
-  else if(e==='top')t+='Dans effets.objets_gagnes, donne-lui le meilleur équipement possible, légendaire : arme, armure, accessoire (avec « emplacement ») et 3 potions de soin ou de mana. ';
+  if(e==='ia')t+='Dans effets.objets_gagnes, donne seulement un équipement de départ plausible pour son âge, son rang et son histoire (avec « emplacement » pour ce qui s’équipe), sans écraser ce qu’il possède déjà. ';
+  else if(e==='top')t+='Dans effets.objets_gagnes, donne-lui le meilleur équipement possible, adapté à son corps et à son âge (avec « emplacement » pour ce qui s’équipe), plus 3 potions de soin ou de mana. ';
   else t+='Il ne possède que ce qui est déjà listé dans ÉQUIPÉ et SAC : ne lui donne aucun objet. ';
-  t+='Ajoute une première quête dans effets.quetes si cela s’y prête.';
+  t+='Ajoute dans effets.quetes un premier objectif seulement s’il découle naturellement de sa situation.';
   return t;
 }
 
@@ -540,7 +552,7 @@ function renderLog(){
   for(const m of state.log){
     if(m.t==='you'){L.append(el('div','you'+(m.o?' ooc':''),(m.o?'Hors-jeu : ':'')+m.x));continue}
     if(m.t==='sys'){const d=el('div','sys');d.append(el('b',null,'SYSTÈME'),el('p',null,m.x));L.append(d);continue}
-    const d=el('div','story');fmt(d,m.x);L.append(d);lastStory=d;
+    const d=el('div','story');fmt(d,m.x);if(m.ia)d.append(el('div','iatag','Écrit par '+m.ia));L.append(d);lastStory=d;
     if(m.fx&&m.fx.length){const f=el('div','fx');for(const x of m.fx)f.append(el('span',/^[−-]/.test(x)?'neg':'',x));L.append(f)}
   }
   if(state.dead&&!busy){
@@ -580,7 +592,7 @@ async function narrator(){
     if(!r.ok)throw{code:r.status===429?'rate_limited':'error'};
     const j=await r.json().catch(()=>({}));
     if(o.onText)o.onText({text:j.text||''});
-    return{text:j.text||''};
+    return{text:j.text||'',meta:[j.provider,j.model].filter(Boolean).join(' · ')};
   };
   return null;
 }
@@ -600,7 +612,7 @@ async function play(action,shown,isOoc){
     state.note='';
     const res=apply(data);
     state.recent.push({a:isOoc?'[HORS-JEU] '+shown:(shown||'(début de l’aventure)'),n:story.slice(0,1800)});state.recent=state.recent.slice(-4);
-    state.log.push({t:'story',x:story,fx:res.fx});
+    state.log.push({t:'story',x:story,fx:res.fx,ia:r.meta||''});
     for(const n of res.notes)state.log.push({t:'sys',x:n});
     state.log=state.log.slice(-40);
     state.choices=state.dead?[]:choicesFrom(data);
