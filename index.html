@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Mondes libres</title>
-<meta name="claude:search" content="Jeu de rôle textuel libre en solo : une IA raconte l'histoire de votre héros dans le monde que vous inventez, ou qu'elle invente. Plusieurs histoires en parallèle, héros entièrement réglable avant et pendant la partie (compétences, sorts, équipement, quêtes, codex), trois choix à chaque tour ou une action écrite librement.">
+<meta name="claude:search" content="Jeu de rôle textuel libre en solo, façon monde persistant : vous décrivez le cadre du monde et créez votre héros, une IA joue le monde et le fait évoluer de façon cohérente d'après vos réponses. Plusieurs parties, trois choix à chaque tour ou une action écrite librement, fiche de héros, équipement, quêtes et notes de monde modifiables à tout moment.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Lato:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
 <style>
@@ -55,8 +55,8 @@ textarea{resize:vertical}
 <section id="home" class="screen on"><div class="wrap">
 <svg viewBox="0 0 120 120" role="img" aria-label="Étoile à huit branches"><defs><radialGradient id="hg"><stop offset="0" stop-color="#fffbe8"/><stop offset=".4" stop-color="#f1c66a"/><stop offset="1" stop-color="#f1c66a" stop-opacity="0"/></radialGradient></defs><circle class="pulse" cx="60" cy="60" r="56" fill="url(#hg)" opacity=".55"/><circle cx="60" cy="60" r="44" fill="none" stroke="#33407a"/><path d="M60 14 66 54 106 60 66 66 60 106 54 66 14 60 54 54Z" fill="#fffdf2"/><path d="M28 28 56 56M92 28 64 56M28 92 56 64M92 92 64 64" stroke="#f1c66a" stroke-opacity=".5" stroke-width="2"/></svg>
 <h1>Mondes libres</h1>
-<p class="sub">Inventez votre monde ou laissez l’IA le créer. Votre héros, vos règles, autant d’histoires que vous voulez.</p>
-<div class="btns" style="justify-content:center;margin:0 0 22px"><button class="btn main" id="b-new" type="button">Nouvelle histoire</button></div>
+<p class="sub">Décrivez le cadre de votre monde et créez votre héros. Le monde se construit au fil de vos réponses et reste cohérent.</p>
+<div class="btns" style="justify-content:center;margin:0 0 22px"><button class="btn main" id="b-new" type="button">Nouvelle partie</button></div>
 <div id="h-list"></div>
 <details id="h-imp"><summary>Importer une sauvegarde</summary>
 <textarea id="h-imp-t" rows="4" placeholder="Collez ici une sauvegarde copiée depuis le menu d’une histoire" aria-label="Sauvegarde à importer"></textarea>
@@ -77,46 +77,45 @@ summary{cursor:pointer;font-weight:700;min-height:28px}
 .go{width:100%;margin-top:10px}
 </style>
 <section id="create" class="screen"><div class="wrap">
-<div class="sys"><b>NOUVELLE HISTOIRE</b><p>Tout est facultatif sauf le nom du héros. Ce que vous laissez vide, l’IA l’invente. Tout reste modifiable pendant la partie.</p></div>
+<div class="sys"><b>NOUVELLE PARTIE</b><p>Seul le nom du héros est obligatoire. Ce que vous laissez vide, le monde l’invente en cours de route. Tout reste modifiable pendant la partie.</p></div>
 
-<h2>1. Le monde</h2>
-<p class="hint">Partez d’un modèle ou de rien. Tous les champs restent libres.</p>
-<div class="chips" id="f-tpls"></div>
-<label class="lab" for="f-title">Titre de l’histoire <span class="mute">(facultatif)</span></label>
-<input id="f-title" maxlength="80" placeholder="Ex. : La Chute de la tour grise">
-<label class="lab" for="f-premise">Comment commence l’histoire ?</label>
-<textarea id="f-premise" rows="3" maxlength="1200" placeholder="Ex. : Je me réveille dans une cellule, sans souvenir, et j’entends des pas. Ou laissez vide."></textarea>
+<h2>1. Le cadre du monde</h2>
+<p class="hint">Décrivez le cadre de départ comme vous le voulez : époque, lieux, peuples, règles, dangers, technologie, magie… Le monde se construit ensuite à partir de vos réponses, et tout ce qui est établi reste vrai.</p>
+<textarea id="f-lore" rows="7" maxlength="30000" aria-label="Cadre du monde" placeholder="Décrivez le cadre. Laissez vide pour que le monde soit entièrement inventé au début de la partie."></textarea>
+<label class="lab" for="f-title">Nom de la partie <span class="mute">(facultatif)</span></label>
+<input id="f-title" maxlength="80" placeholder="Facultatif">
+<details><summary>Plus de réglages du monde</summary>
+<label class="lab" for="f-premise">Situation de départ</label>
+<textarea id="f-premise" rows="3" maxlength="1200" placeholder="Où et comment commence le héros ? Facultatif."></textarea>
 <label class="lab" for="f-tone">Genre et ton</label>
-<input id="f-tone" maxlength="160" placeholder="Ex. : fantasy sombre, drôle, politique, horreur, romance…">
-<details><summary>Univers détaillé et lois du monde</summary>
-<p class="hint">Si l’univers est vide, l’IA invente un monde cohérent dès le début. Vos lois passent avant tout le reste.</p>
-<label class="lab" for="f-lore">Univers (lore)</label><textarea id="f-lore" maxlength="30000"></textarea>
-<label class="lab" for="f-laws">Lois du monde</label><textarea id="f-laws" rows="3" maxlength="5000" placeholder="Ex. : La magie coûte un souvenir. Les dragons parlent toutes les langues."></textarea>
+<input id="f-tone" maxlength="160" placeholder="Facultatif">
+<label class="lab" for="f-laws">Lois du monde</label>
+<textarea id="f-laws" rows="3" maxlength="5000" placeholder="Règles absolues que le monde doit toujours respecter. Elles passent avant tout le reste."></textarea>
 </details>
 
 <h2>2. Le héros</h2>
 <label class="lab" for="h-name">Nom</label>
-<input id="h-name" maxlength="40" autocomplete="off" placeholder="Ex. : Kael">
+<input id="h-name" maxlength="40" autocomplete="off" placeholder="Nom du héros">
 <div class="row2">
 <div><label class="lab" for="h-gender">Genre</label><input id="h-gender" maxlength="30" list="dl-gender" placeholder="Libre"><datalist id="dl-gender"><option>Homme</option><option>Femme</option><option>Non précisé</option></datalist></div>
-<div><label class="lab" for="h-age">Âge</label><input id="h-age" maxlength="20" placeholder="Ex. : 27"></div>
+<div><label class="lab" for="h-age">Âge</label><input id="h-age" maxlength="20" placeholder="Libre"></div>
 </div>
 <div class="row2">
-<div><label class="lab" for="h-race">Race ou espèce</label><input id="h-race" maxlength="40" list="dl-race" placeholder="Libre"><datalist id="dl-race"><option>Humain</option><option>Elfe</option><option>Nain</option><option>Orc</option><option>Demi-dragon</option><option>Démon</option><option>Ange</option><option>Vampire</option><option>Esprit</option><option>Robot</option><option>Extraterrestre</option></datalist></div>
-<div><label class="lab" for="h-cls">Classe ou métier</label><input id="h-cls" maxlength="40" list="dl-cls" placeholder="Libre"><datalist id="dl-cls"><option>Guerrier</option><option>Mage</option><option>Voleur</option><option>Soigneur</option><option>Rôdeur</option><option>Détective</option><option>Pilote</option><option>Marchand</option></datalist></div>
+<div><label class="lab" for="h-race">Race ou espèce</label><input id="h-race" maxlength="40" placeholder="Libre"></div>
+<div><label class="lab" for="h-cls">Classe ou métier</label><input id="h-cls" maxlength="40" placeholder="Libre"></div>
 </div>
 <label class="lab" for="h-origin">Passé et origine</label>
-<textarea id="h-origin" rows="3" maxlength="900" placeholder="D’où venez-vous ? Qu’est-ce qui vous a mis sur la route ?"></textarea>
+<textarea id="h-origin" rows="3" maxlength="900" placeholder="D’où vient le héros, ce qu’il a vécu."></textarea>
 <label class="lab" for="h-look">Apparence</label>
-<input id="h-look" maxlength="200" placeholder="Ex. : grande cicatrice au visage, cape grise">
+<input id="h-look" maxlength="200" placeholder="Libre">
 <label class="lab" for="h-trait">Caractère</label>
-<input id="h-trait" maxlength="200" placeholder="Ex. : têtu, loyal, curieux, sarcastique">
+<input id="h-trait" maxlength="200" placeholder="Libre">
 <label class="lab" for="h-skills">Compétences de départ</label>
 <p class="hint">Une par ligne, au format « Nom : ce qu’elle permet ». Aucune limite. Laissez vide pour que l’histoire vous en donne.</p>
-<textarea id="h-skills" rows="4" maxlength="3000" placeholder="Voile du Néant : effacer ce que je touche&#10;Œil du chasseur : voir les traces de loin"></textarea>
+<textarea id="h-skills" rows="4" maxlength="3000" placeholder="Nom : ce qu’elle permet"></textarea>
 <label class="lab" for="h-spells">Sorts et pouvoirs</label>
 <p class="hint">Même format, avec le coût en mana entre parenthèses si vous voulez.</p>
-<textarea id="h-spells" rows="3" maxlength="3000" placeholder="Trait de feu (0) : un projectile de feu&#10;Soin (10) : refermer une blessure"></textarea>
+<textarea id="h-spells" rows="3" maxlength="3000" placeholder="Nom (coût en mana) : effet"></textarea>
 <div class="row3">
 <div><label class="lab" for="s-hp">PV max</label><input id="s-hp" type="number" inputmode="numeric" min="1" value="100"></div>
 <div><label class="lab" for="s-mp">Mana max</label><input id="s-mp" type="number" inputmode="numeric" min="0" value="100"></div>
@@ -128,7 +127,7 @@ summary{cursor:pointer;font-weight:700;min-height:28px}
 <span class="lab">Équipement de départ</span>
 <div class="chips" id="s-equip"></div>
 <label class="lab" for="s-items">Objets que vous possédez déjà</label>
-<textarea id="s-items" rows="3" maxlength="3000" placeholder="Une ligne par objet. Ex. : Épée rouillée&#10;Carte du royaume&#10;Potion de soin x3"></textarea>
+<textarea id="s-items" rows="3" maxlength="3000" placeholder="Un objet par ligne. Quantité avec x3."></textarea>
 
 <h2>3. Règles du jeu</h2>
 <span class="lab">Réussite des actions</span>
@@ -138,10 +137,10 @@ summary{cursor:pointer;font-weight:700;min-height:28px}
 <span class="lab">Longueur des passages</span>
 <div class="chips" id="r-length"></div>
 <label class="lab" for="r-bonus">Consignes permanentes au narrateur <span class="mute">(facultatif)</span></label>
-<textarea id="r-bonus" rows="3" maxlength="2000" placeholder="Ex. : Ajoute beaucoup d’humour. Pas de combats trop longs. Les PNJ me tutoient."></textarea>
+<textarea id="r-bonus" rows="3" maxlength="2000" placeholder="Ex. : plus d’humour, combats courts, les PNJ me tutoient."></textarea>
 
 <p class="err" id="c-err" role="alert"></p>
-<button class="btn main go" id="b-born" type="button">Commencer l’histoire</button>
+<button class="btn main go" id="b-born" type="button">Commencer la partie</button>
 <button class="btn go" id="b-back" type="button" style="background:transparent">Retour</button>
 </div></section>
 
@@ -229,68 +228,6 @@ summary{cursor:pointer;font-weight:700;min-height:28px}
 <div id="s-body"></div>
 </div></div>
 
-<script type="text/plain" id="lore-verithal">
-LES CHRONIQUES DE L'OMNYPOTENCE
-
-I. Le Premier Absolu
-Avant le temps, l'espace, la matière et même le Néant, il existait une seule entité : Vérithal. Il n'avait ni créateur, ni origine, ni commencement. Il détenait l'Omnypotence, le pouvoir absolu de créer, modifier, contrôler et annihiler toute chose, sans exception. La création fut le fruit de sa volonté. D'un seul acte, il fit naître les premiers concepts : l'existence et la non-existence, le temps et l'éternité, l'espace et les dimensions, la vie et la mort, la lumière et les ténèbres, la magie et les lois naturelles, la création et la destruction. Ainsi commença la Première Ère.
-
-II. Le Multivers
-Vérithal façonna une infinité d'univers, chacun avec ses lois, ses civilisations, ses espèces et ses systèmes magiques. Certains sont gouvernés par des dieux, d'autres par des dragons ancestraux, des empires mortels ou des entités abstraites.
-Dimensions fondamentales :
-- Royaume Céleste : domaine des dieux et des divinités
-- Abysses Infernaux : territoire des démons
-- Royaume Mortel : monde des races vivantes
-- Royaume Astral : domaine des âmes et des esprits
-- Dimension Primordiale : domaine des premières entités
-- Néant Absolu : absence totale d'existence
-- Royaume du Temps : domaine des chronologies
-
-III. Les Sept Primordiaux
-- L'Architecte de l'Origine : univers, dimensions et structures de la réalité
-- Némésis : incarnation du Néant et de l'annihilation
-- Elyndra : mère de toute vie
-- Azhrael : gardien de toutes les magies
-- Chronéa : souveraine du temps
-- Seraphiel : gardien des lois cosmiques
-- Morrigane : tisseuse des destinées et des possibilités
-Ce ne sont pas des souverains mortels : leurs responsabilités dépassent les frontières des univers.
-
-IV. Les grandes races
-Humains (adaptables, ambitieux, diversifiés), Elfes (longévité, affinité magique), Nains (forge, architecture), Dragons (puissance ancestrale, magie draconique), Démons (pouvoirs infernaux, hiérarchies), Anges (pouvoirs célestes, fonctions divines), Vampires (longévité, magie du sang), Démons anciens (entités infernales supérieures), Esprits (liés aux éléments et aux concepts), Géants (force colossale, magie ancestrale). Chaque race a ses cultures, ses traditions et ses conflits.
-
-V. Empires et royaumes mortels
-- Empire de Draven, dirigé par Kaelthar Draven : puissance militaire
-- Empire de Vaeloria, dirigé par Elyssandra Vaeloria : commerce et magie
-- Empire de Vorn, dirigé par Malachar Vorn : expansion et conquêtes
-- Royaume d'Astéria, dirigé par Aldéric III : chevalerie
-- Royaume de Lumeria, dirigé par Seraphina : magie
-- Royaume de Drakmor, dirigé par Drakthar : dragons
-- Royaume de Sylvaris, dirigé par Isolde : nature
-- Royaume de Noctheris, dirigé par Vaelgrim : ombres
-- Royaume de Frostheim, dirigé par Tharion : glace
-- Royaume d'Eldoria, dirigé par Maëlys : richesse
-Ces puissances vivent d'alliances, de rivalités commerciales, de guerres territoriales, de mariages dynastiques et d'intrigues de cour. Aucun empire n'a d'autorité universelle sur les autres.
-
-VI. Religions
-Le Culte des Sept vénère les Primordiaux. L'Église Céleste croit en la suprématie des divinités. Le Culte du Néant voit la disparition comme la finalité de toute existence. Les Traditions Ancestrales honorent les dragons et les esprits anciens. Les Cultes Mortels vénèrent héros, souverains et divinités locales. Vérithal porte des noms différents selon les peuples, et certains ignorent jusqu'à son existence. Les Sept connaissent sa vraie nature.
-
-VII. Hiérarchie des puissances
-Vérithal, puis les Sept Primordiaux, les divinités suprêmes et entités cosmiques, les dieux majeurs et souverains divins, les empereurs et impératrices, les rois et reines, les princes, princesses et grands-ducs, les ducs, comtes, marquis et seigneurs, les ordres militaires, religieux et magiques, enfin les peuples et citoyens. C'est l'ordre de l'autorité, pas forcément la puissance de chaque être.
-
-VIII. L'Ère des Couronnes (époque actuelle)
-Une période de tensions. Les empires veulent s'étendre, les royaumes renforcent leurs armées, les guildes marchandes accumulent des richesses, les académies découvrent de nouvelles magies. Des cultes anciens refont surface dans les profondeurs. Les dragons ancestraux s'agitent. Certaines divinités réclament plus de pouvoir. Les souverains cherchent des artefacts capables de bouleverser l'équilibre politique. Vérithal demeure au-dessus de tout cela : nul ne sait s'il observe, prépare une nouvelle création ou attend.
-
-IX. Mystères
-Des dimensions oubliées, des artefacts antérieurs aux dieux, les vraies origines de certaines divinités, d'anciennes guerres entre Primordiaux, des civilisations effacées de l'histoire, des secrets que même les Sept ignorent. Le plus grand mystère reste Vérithal lui-même.
-
-X. Principe fondamental
-L'univers est vivant et autonome. Les empereurs gouvernent, les rois complotent, les nobles convoitent les trônes, les aventuriers explorent, les guildes étendent leur influence, les divinités poursuivent leurs ambitions. Les événements ne concernent pas systématiquement Vérithal : il est l'origine de tout, mais chaque civilisation a sa propre histoire.
-
-XI. Le prix de la magie
-La magie est un don qui vient d'Azhrael, et à travers lui de Vérithal. Celui qui l'utilise rend un signe de respect, jamais son sang, sa vie ou ses années. Trois formes, au choix ou combinées : le rituel (geste, signe tracé, paroles de pouvoir, bougie), la prière (quelques mots à Azhrael, aux Sept ou à sa divinité), l'offrande (herbe, goutte de vin, pièce, cristal, fleur). Le prix est léger : aucun coût en PV, rien de permanent, un instant suffit, et l'oublier ne fait jamais échouer un sort. L'honorer au repos restaure tout le mana ; avant un sort puissant, il peut le renforcer.
-</script>
-
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -302,17 +239,6 @@ const KEY='mondes-libres-v2',OLD='verithal-partie-v1';
 const SLOTS=[['tete','Tête'],['main','Main'],['autre','Autre main'],['corps','Corps'],['pieds','Pieds'],['anneau','Anneau']];
 const SLOTKEYS=SLOTS.map(x=>x[0]);
 const FALLBACK=['Observer les alentours','Parler à la personne la plus proche','Continuer d’avancer'];
-const LORE_V=$('lore-verithal').textContent.trim();
-const TPLS=[
-{id:'libre',n:'Monde libre (l’IA invente)',tone:'',lore:'',premise:''},
-{id:'fantasy',n:'Fantasy',tone:'fantasy épique',lore:'Un monde de fantasy médiévale : royaumes rivaux, magie rare mais bien réelle, donjons oubliés, guildes d’aventuriers, créatures anciennes. Les routes sont dangereuses et les tavernes pleines de rumeurs.'},
-{id:'isekai',n:'Isekai',tone:'isekai, système de niveaux',lore:'Le héros renaît dans un monde de fantasy après sa mort. Un Système affiche ses statistiques et lui accorde une compétence unique. Le monde est vaste, vivant, avec ses royaumes, ses guildes et ses démons.',premise:'Je meurs dans mon ancienne vie et me réveille dans un autre monde.'},
-{id:'scifi',n:'Science-fiction',tone:'space opera',lore:'Une galaxie colonisée : stations orbitales, corporations puissantes, vaisseaux à saut, IA, planètes frontières et ruines extraterrestres. La loi s’arrête là où le signal radio s’arrête.'},
-{id:'postapo',n:'Post-apocalyptique',tone:'survie, rude',lore:'Un monde ravagé : cités-forteresses, zones contaminées, caravanes, ressources rares, factions qui se disputent l’eau et le carburant, mutations étranges.'},
-{id:'moderne',n:'Enquête moderne',tone:'thriller, mystère',lore:'Aujourd’hui, dans une grande ville. Pas de magie ouverte, mais des secrets, des disparitions, des organisations discrètes et des indices à relier.'},
-{id:'horreur',n:'Horreur',tone:'horreur lente, angoissante',lore:'Un lieu isolé où quelque chose ne va pas. L’horreur est suggérée avant d’être montrée : bruits, absences, objets déplacés, habitants qui mentent.'},
-{id:'verithal',n:'Vérithal (mon univers)',tone:'fantasy cosmique',lore:LORE_V}
-];
 const RSUCC=[['always','Le héros ne rate jamais'],['real','Il peut échouer']];
 const RDEATH=[['revive','Jamais de mort définitive'],['real','Mort réelle']];
 const RLEN=[['court','Court'],['moyen','Moyen'],['long','Long']];
@@ -341,12 +267,12 @@ function blank(f){
   rules:Object.assign({success:'always',death:'revive',length:'moyen',bonus:'',equip:'ia'},f.rules),
   hero:Object.assign({name:'',gender:'',age:'',race:'',cls:'',origin:'',look:'',trait:'',skills:[],spells:[]},f.hero),
   hp:f.hpMax||100,hpMax:f.hpMax||100,mana:f.manaMax==null?100:f.manaMax,manaMax:f.manaMax==null?100:f.manaMax,gold:f.gold||0,xp:0,level:f.level||1,
-  equip:{tete:'',main:'',autre:'',corps:'',pieds:'',anneau:''},items:f.items||[],npcs:[],places:[],notes:[],threads:[],quests:[],
+  equip:{tete:'',main:'',autre:'',corps:'',pieds:'',anneau:''},items:f.items||[],npcs:[],places:[],notes:[],threads:[],time:'',quests:[],
   location:'',chronicle:[],recent:[],log:[],choices:[],note:'',dead:false};
 }
 function fromV1(o){
   const h=o.hero||{};
-  const s=blank({title:'Vérithal',world:{lore:o.lore||'',laws:o.laws||''},hero:{name:h.name||'',race:h.race||'',origin:h.origin||'',skills:h.skill?[{n:h.skill.n,d:h.skill.d}]:[]}});
+  const s=blank({title:'Partie importée',world:{lore:o.lore||'',laws:o.laws||''},hero:{name:h.name||'',race:h.race||'',origin:h.origin||'',skills:h.skill?[{n:h.skill.n,d:h.skill.d}]:[]}});
   s.autoTitle=false;
   Object.assign(s,{hp:o.hp||100,mana:o.mana==null?100:o.mana,gold:o.gold||0,xp:o.xp||0,level:o.level||1,location:o.location||'',chronicle:arr(o.chronicle),recent:arr(o.recent),log:arr(o.log),choices:arr(o.choices),note:o.note||''});
   s.items=arr(o.items).map(i=>({n:i.n,d:i.d||'',q:1}));s.npcs=arr(o.npcs);s.places=arr(o.places).map(n=>({n,x:''}));
@@ -415,7 +341,7 @@ Commence TOUJOURS ta réponse par ce bloc, que le joueur ne verra pas (5 lignes 
 [PLAN]
 - Héros : son âge, son corps, ses moyens, son statut. Qu’est-ce qui est plausible pour lui ? (relis CONTRAINTES DU HÉROS)
 - Action du joueur : ses conséquences immédiates, logiques et concrètes.
-- Monde : ce que les autres personnages et factions font de leur côté, et quels FILS EN COURS avancent ou reviennent.
+- Monde : les faits de MONDE ÉTABLI à respecter, ce que les autres personnages et factions font de leur côté, et quels FILS EN COURS avancent ou reviennent.
 - Choix : les 3 sont-ils réalisables et sensés pour CE héros dans CETTE situation ?
 [/PLAN]
 Puis le récit, puis ===DATA===.
@@ -425,6 +351,13 @@ COHÉRENCE (la règle qui prime)
 - Même logique pour un vieillard, un blessé, un héros sans argent, un objet unique, un pouvoir limité ou coûteux.
 - Ne propose jamais une quête, un lieu ou un choix qui contredit le monde défini, la situation ou l’état du héros. Une quête doit avoir une raison d’exister : quelqu’un qui la demande, un problème réel, un enjeu.
 - Les nombres (âge, distance, argent, temps) restent cohérents d’un tour à l’autre.
+
+UN MONDE PERSISTANT, COMME UN MMORPG
+- Le cadre donné par le joueur est la base : respecte-le et développe-le au fil du jeu, jamais d’un bloc. Si aucun cadre n’est donné, invente-en un cohérent dès le début et reste fidèle à ce que le joueur écrit ensuite.
+- Chaque fois que tu établis un fait durable (lieu, faction, personnage, loi, prix, coutume, danger), ajoute-le à "codex" : il devient canon dans MONDE ÉTABLI et tu ne le contredis plus. Le monde grandit à partir des réponses du joueur et de ses actes.
+- Le monde est structuré : zones avec leur niveau de danger, factions avec leurs rapports de force et leur réputation envers le héros, économie cohérente (prix, rareté), personnages avec routines et objectifs, autres aventuriers, événements qui ont lieu à heure fixe. Le temps passe : renseigne effets.temps (jour et moment).
+- La progression est lisible : niveaux, zones adaptées au niveau, équipement qui compte, récompenses proportionnées. Un héros faible n’affronte pas seul un danger de haut niveau sans conséquences.
+- Le héros est un acteur parmi d’autres : le monde ne tourne pas autour de lui.
 
 STYLE
 - Deuxième personne du pluriel (« vous »), présent. ${len} par tour.
@@ -455,8 +388,8 @@ Exactement 3 choix courts (8 mots maximum), concrets, différents, tous réalisa
 
 FORMAT DE RÉPONSE
 [PLAN]…[/PLAN], puis le récit, puis une ligne contenant exactement ===DATA=== suivie d’un objet JSON valide, sans balise de code :
-{"choix":["…","…","…"],"effets":{"pv":0,"mana":0,"or":0,"xp":0,"objets_gagnes":[{"nom":"…","description":"…","quantite":1,"emplacement":"tete|main|autre|corps|pieds|anneau ou vide"}],"objets_perdus":["nom exact"],"competences":[{"nom":"…","description":"…"}],"sorts":[{"nom":"…","description":"…","cout":0}],"personnages":[{"nom":"…","role":"…","attitude":"allié|neutre|hostile"}],"lieu":"nom du lieu actuel","quetes":[{"titre":"…","description":"…","statut":"en cours|terminée|échouée"}],"codex":[{"titre":"…","texte":"…"}],"fils_ouverts":["…"],"fils_clos":["texte exact du fil réglé"],"monde":"","titre":""},"resume":"une phrase qui résume ce tour pour la chronique"}
-Mets 0, "" ou des listes vides quand rien ne change. xp de 5 à 40 pour un exploit ou une découverte. "emplacement" seulement pour un objet que le héros équipe tout de suite. "codex" pour une information de monde importante à retenir. "fils_ouverts" : une promesse, menace, rumeur, dette ou conséquence qui reviendra plus tard (une phrase chacune, 1 à 2 par tour au plus). "monde" et "titre" uniquement au tout début, si aucun univers n’était défini.`;
+{"choix":["…","…","…"],"effets":{"pv":0,"mana":0,"or":0,"xp":0,"objets_gagnes":[{"nom":"…","description":"…","quantite":1,"emplacement":"tete|main|autre|corps|pieds|anneau ou vide"}],"objets_perdus":["nom exact"],"competences":[{"nom":"…","description":"…"}],"sorts":[{"nom":"…","description":"…","cout":0}],"personnages":[{"nom":"…","role":"…","attitude":"allié|neutre|hostile"}],"lieu":"nom du lieu actuel","quetes":[{"titre":"…","description":"…","statut":"en cours|terminée|échouée"}],"codex":[{"titre":"…","texte":"…"}],"temps":"","fils_ouverts":["…"],"fils_clos":["texte exact du fil réglé"],"monde":"","titre":""},"resume":"une phrase qui résume ce tour pour la chronique"}
+Mets 0, "" ou des listes vides quand rien ne change. xp de 5 à 40 pour un exploit ou une découverte. "emplacement" seulement pour un objet que le héros équipe tout de suite. "codex" pour chaque fait de monde nouveau et durable (titre court, texte d’une ou deux phrases). "temps" : le jour et le moment actuels (ex. « Jour 3, soir »), à chaque tour où le temps a avancé. "fils_ouverts" : une promesse, menace, rumeur, dette ou conséquence qui reviendra plus tard (une phrase chacune, 1 à 2 par tour au plus). "monde" et "titre" uniquement au tout début, si aucun univers n’était défini.`;
 }
 const lst=(a,f)=>a.length?a.map(f).join(' ; '):'aucun';
 function constraints(){
@@ -485,13 +418,13 @@ function prompt(action){
   '\nSorts et pouvoirs : '+lst(h.spells,k=>k.n+(k.c?' ('+k.c+' mana)':'')+(k.d?' — '+k.d:''))+
   '\nNiveau : '+s.level+
   '\n\nÉTAT\nPV : '+s.hp+'/'+hpM()+' | Mana : '+s.mana+'/'+mpM()+' | Or : '+s.gold+
-  '\nLieu : '+(s.location||'inconnu')+
+  '\nLieu : '+(s.location||'inconnu')+(s.time?' | Moment : '+s.time:'')+
   '\nÉquipé : '+eq+
   '\nSac : '+lst(s.items,i=>i.n+(i.q>1?' x'+i.q:'')+(i.d?' ('+i.d+')':''))+
   '\nPersonnages connus : '+lst(s.npcs,p=>p.n+' ('+[p.r,p.a].filter(Boolean).join(', ')+')')+
   '\nQuêtes : '+lst(s.quests,q=>q.t+' ['+q.s+']'+(q.d?' : '+q.d:''))+
   (s.threads.length?'\nFILS EN COURS (à faire avancer ou revenir quand c’est logique) : '+s.threads.map(t=>t.x).filter(Boolean).join(' ; '):'')+
-  (s.notes.length?'\nNotes du codex : '+s.notes.slice(-12).map(n=>n.n+(n.x?' — '+n.x.slice(0,200):'')).join(' ; '):'')+
+  (s.notes.length?'\n\nMONDE ÉTABLI (faits canoniques, ne jamais les contredire)\n'+s.notes.slice(-40).map(n=>'- '+n.n+(n.x?' : '+n.x.slice(0,240):'')).join('\n'):'')+
   '\n\nCHRONIQUE (du plus ancien au plus récent)\n'+(s.chronicle.length?s.chronicle.slice(-50).map(c=>'- '+c).join('\n'):'(début de la partie)')+
   '\n\nDERNIERS ÉCHANGES\n'+(s.recent.length?s.recent.map(r=>'Joueur : '+r.a+'\nRécit : '+r.n).join('\n\n'):'(aucun)')+
   (s.note?'\n\nNOTE DU JEU\n'+s.note:'')+
@@ -502,7 +435,8 @@ function opening(s){
   const w=s.world;let t='[DÉBUT DE LA PARTIE] ';
   if(!w.lore.trim())t+='Aucun univers n’est défini : invente-le toi-même '+(w.premise||w.tone?'à partir de la prémisse et du ton':'librement, de façon originale')+', et donne-en un résumé de 200 à 400 mots dans effets.monde, avec un titre court dans effets.titre. ';
   else if(!s.title)t+='Donne un titre court à l’histoire dans effets.titre. ';
-  t+='Ouvre l’aventure : présente le héros dans son monde et place-le devant une première situation plausible pour son âge, son passé et ses moyens, '+(w.premise?'conforme à la prémisse. ':'qui donne envie d’agir. ');
+  if(w.lore.trim())t+='Le joueur a donné le cadre du monde : respecte-le et développe-le sans le réécrire. Établis un point de départ précis (zone de départ, quelques personnages, un premier objectif) et note ces faits dans codex. ';
+  t+='Ouvre la partie : présente le héros dans son monde et place-le devant une première situation plausible pour son âge, son passé et ses moyens, '+(w.premise?'conforme à la prémisse. ':'qui donne envie d’agir. ');
   const e=s.rules.equip;
   if(e==='ia')t+='Dans effets.objets_gagnes, donne-lui un équipement de départ adapté à son histoire (avec « emplacement » pour ce qui s’équipe) et quelques consommables, sans écraser ce qu’il possède déjà. ';
   else if(e==='top')t+='Dans effets.objets_gagnes, donne-lui le meilleur équipement possible, légendaire : arme, armure, accessoire (avec « emplacement ») et 3 potions de soin ou de mana. ';
@@ -558,6 +492,7 @@ function apply(d){
   for(const t of arr(e.fils_ouverts)){const x=str(t);if(x&&!s.threads.some(k=>same(k.x,x)))s.threads.push({x})}
   for(const t of arr(e.fils_clos)){const x=str(t).toLowerCase();if(!x)continue;const k=s.threads.findIndex(q=>q.x.toLowerCase()===x||q.x.toLowerCase().includes(x)||x.includes(q.x.toLowerCase()));if(k>=0)s.threads.splice(k,1)}
   s.threads=s.threads.slice(-12);
+  const tm=str(e.temps);if(tm)s.time=tm;
   const mo=long(e.monde);if(mo&&!s.world.lore.trim()){s.world.lore=mo.slice(0,6000);fx.push('Monde créé')}
   const ti=str(e.titre);if(ti&&(!s.title||s.autoTitle)){s.title=ti.slice(0,80);s.autoTitle=false}
   if(s.hp<=0){
@@ -628,7 +563,7 @@ function problem(text,retry){
   if(retry){const b=btn('Réessayer');b.onclick=()=>{d.remove();retry()};d.append(b)}
   $('g-log').append(d);d.scrollIntoView({block:'nearest'});
 }
-function msg(c){return({not_granted:'Le narrateur n’a pas l’autorisation d’utiliser Claude. Rechargez la page et acceptez la demande pour jouer.',sampling_disabled:'Claude n’est pas disponible pour ce compte.',rate_limited:'Limite gratuite atteinte ou trop de demandes. Réessayez dans un moment (les quotas se renouvellent chaque jour).',network:'Connexion impossible. Vérifiez votre réseau, puis réessayez.',refused:'Le narrateur a refusé cette action. Reformulez-la autrement.',session_expired:'Votre session a expiré. Reconnectez-vous, puis réessayez.',prompt_too_large:'L’histoire est trop longue pour un seul envoi. Raccourcissez l’univers dans Menu, Monde et règles.'})[c]||'Le récit a été coupé. Réessayez.'}
+function msg(c){return({not_granted:'Le narrateur n’a pas l’autorisation d’utiliser Claude. Rechargez la page et acceptez la demande pour jouer.',sampling_disabled:'Claude n’est pas disponible pour ce compte.',rate_limited:'Limite gratuite atteinte ou trop de demandes. Réessayez dans un moment (les quotas se renouvellent chaque jour).',network:'Connexion impossible. Vérifiez votre réseau, puis réessayez.',refused:'Le narrateur a refusé cette action. Reformulez-la autrement.',session_expired:'Votre session a expiré. Reconnectez-vous, puis réessayez.',prompt_too_large:'La partie est trop longue pour un seul envoi. Raccourcissez le cadre dans Menu, Monde et règles.'})[c]||'Le récit a été coupé. Réessayez.'}
 const FINAL=['not_granted','sampling_disabled','not_declared','capability_disabled','capability_removed'];
 function dock(on){$('game').classList.toggle('busy',on);$('g-input').disabled=on||!!(state&&state.dead)}
 
@@ -691,10 +626,10 @@ function when(t){const d=Math.floor((Date.now()-t)/86400000);return d<=0?'aujour
 function renderHome(){
   const box=$('h-list');box.textContent='';
   const list=lib.filter(s=>!s.deleted).sort((a,b)=>(b.saved||0)-(a.saved||0));
-  if(!list.length)box.append(el('p','mute','Aucune histoire pour l’instant. Créez la première.'));
+  if(!list.length)box.append(el('p','mute','Aucune partie pour l’instant.'));
   for(const s of list){
     const row=el('div','story-row'),c=el('button','story-card');c.type='button';
-    c.append(el('b',null,s.title||'Histoire sans titre'),el('small',null,s.hero.name+' · niveau '+s.level+(s.location?' · '+s.location:'')),el('small',null,'Jouée '+when(s.saved||s.created||Date.now())));
+    c.append(el('b',null,s.title||'Partie sans nom'),el('small',null,s.hero.name+' · niveau '+s.level+(s.location?' · '+s.location:'')),el('small',null,'Jouée '+when(s.saved||s.created||Date.now())));
     c.onclick=()=>{state=s;snap=null;last=null;startGame(false)};
     const d=btn('Supprimer','btn del');
     d.onclick=()=>{if(d.dataset.sure){tomb(s);renderHome()}else{d.dataset.sure='1';d.textContent='Confirmer ?'}};
@@ -711,16 +646,10 @@ function chips(box,name,opts,def){
   opts.forEach(([v,t],i)=>{const l=el('label'),inp=el('input');inp.type='radio';inp.name=name;inp.value=v;if(v===def||(!def&&!i))inp.checked=true;l.append(inp,el('span',null,t));box.append(l)});
   return()=>(document.querySelector('input[name='+name+']:checked')||{}).value;
 }
-const getTpl=chips($('f-tpls'),'tpl',TPLS.map(t=>[t.id,t.n]),'libre');
 const getSucc=chips($('r-success'),'rsucc',RSUCC,'always');
 const getDeath=chips($('r-death'),'rdeath',RDEATH,'revive');
 const getLen=chips($('r-length'),'rlen',RLEN,'moyen');
 const getEq=chips($('s-equip'),'req',REQ,'ia');
-$('f-tpls').addEventListener('change',()=>{
-  const t=TPLS.find(x=>x.id===getTpl());if(!t)return;
-  $('f-lore').value=t.lore;$('f-tone').value=t.tone||'';$('f-premise').value=t.premise||'';
-  if(t.lore)document.querySelector('#create details').open=true;
-});
 const lines=t=>t.split('\n').map(l=>l.trim()).filter(Boolean);
 function parseNamed(t,withCost){
   return lines(t).map(l=>{
@@ -735,7 +664,6 @@ function parseItems(t){
 function resetForm(){
   for(const id of ['f-title','f-premise','f-tone','f-lore','f-laws','h-name','h-gender','h-age','h-race','h-cls','h-origin','h-look','h-trait','h-skills','h-spells','s-items','r-bonus'])$(id).value='';
   $('s-hp').value=100;$('s-mp').value=100;$('s-lv').value=1;$('s-gold').value=0;$('c-err').textContent='';
-  document.querySelector('#f-tpls input[value=libre]').checked=true;
   for(const [n,v] of [['rsucc','always'],['rdeath','revive'],['rlen','moyen'],['req','ia']])document.querySelector('input[name='+n+'][value='+v+']').checked=true;
   document.querySelector('#create details').open=false;
 }
@@ -790,7 +718,7 @@ const ICONS={
   menu:'<circle cx="6" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="18" cy="12" r="1.5"/>'
 };
 const NAV=[['recit','Récit'],['perso','Perso'],['equip','Équip.'],['quetes','Quêtes'],['codex','Codex'],['menu','Menu']];
-const SUBS={perso:[['apercu','Aperçu'],['comp','Compétences'],['sorts','Sorts']],quetes:[['en cours','En cours'],['terminée','Terminées'],['échouée','Échouées']],codex:[['pers','Personnages'],['lieux','Lieux'],['notes','Notes'],['fils','Fils'],['chro','Chronique']]};
+const SUBS={perso:[['apercu','Aperçu'],['comp','Compétences'],['sorts','Sorts']],quetes:[['en cours','En cours'],['terminée','Terminées'],['échouée','Échouées']],codex:[['pers','Personnages'],['lieux','Lieux'],['notes','Monde'],['fils','Fils'],['chro','Chronique']]};
 const TITLES={perso:'Personnage',equip:'Équipement',quetes:'Quêtes',codex:'Codex'};
 function renderNav(){
   const n=$('nav');n.textContent='';
@@ -887,11 +815,11 @@ function renderPanel(){
     if(pan.sub==='pers'){listEd(body,s.npcs,[{k:'n',ph:'Nom'},{k:'r',ph:'Rôle ou description'},{k:'a',ph:'Attitude',sel:[['',' — '],['allié','Allié'],['neutre','Neutre'],['hostile','Hostile']]}],'Ajouter un personnage',()=>({n:'',r:'',a:'neutre'}))}
     else if(pan.sub==='lieux'){
       body.append(el('p','hint','Lieu actuel : '+(s.location||'inconnu')));
-      const c=el('div','card');field(c,'Changer le lieu actuel',s,'location');body.append(c);
+      const c=el('div','card');field(c,'Lieu actuel',s,'location');field(c,'Moment',s,'time');body.append(c);
       listEd(body,s.places,[{k:'n',ph:'Nom du lieu'},{k:'x',ph:'Notes',area:1}],'Ajouter un lieu',()=>({n:'',x:''}));
     }
     else if(pan.sub==='fils'){body.append(el('p','hint','Promesses, menaces et rumeurs que le narrateur doit faire revenir. Ajoutez ou retirez ce que vous voulez.'));listEd(body,s.threads,[{k:'x',ph:'Fil en cours',area:1}],'Ajouter un fil',()=>({x:''}))}
-    else if(pan.sub==='notes'){body.append(el('p','hint','Informations de monde. Le narrateur les relit à chaque tour.'));listEd(body,s.notes,[{k:'n',ph:'Titre'},{k:'x',ph:'Texte',area:1}],'Ajouter une note',()=>({n:'',x:''}))}
+    else if(pan.sub==='notes'){body.append(el('p','hint','Faits établis du monde. Le narrateur les respecte à chaque tour : corrigez, ajoutez ou retirez.'));listEd(body,s.notes,[{k:'n',ph:'Titre'},{k:'x',ph:'Texte',area:1}],'Ajouter une note',()=>({n:'',x:''}))}
     else{
       if(!s.chronicle.length)body.append(el('p','mute','La chronique se remplit au fil de l’histoire.'));
       const u=el('ul');u.style.paddingLeft='1.1em';for(const c of s.chronicle.slice().reverse())u.append(el('li',null,c));body.append(u);
@@ -900,12 +828,12 @@ function renderPanel(){
 }
 function openMenu(){
   openSheet('Menu',b=>{
-    b.append(el('p','mute','L’histoire est sauvegardée automatiquement.'));
+    b.append(el('p','mute','La partie est sauvegardée automatiquement.'));
     const r=el('div','btns');
-    const w=btn('Monde et règles','btn main'),h=btn('Mes histoires');r.append(w,h);b.append(r);
+    const w=btn('Monde et règles','btn main'),h=btn('Mes parties');r.append(w,h);b.append(r);
     w.onclick=()=>{closeSheet();openWorld()};
     h.onclick=()=>{closeSheet();closePanel();save();renderHome();show('home')};
-    b.append(el('h3',null,'Sauvegarde de cette histoire'));
+    b.append(el('h3',null,'Sauvegarde de cette partie'));
     const cp=btn('Copier la sauvegarde'),ta=el('textarea'),r3=el('div','btns');
     ta.rows=3;ta.placeholder='Le texte copié apparaît ici si la copie automatique échoue';ta.setAttribute('aria-label','Sauvegarde');
     cp.onclick=async()=>{const t=JSON.stringify(state);try{await navigator.clipboard.writeText(t);cp.textContent='Sauvegarde copiée'}catch(e){ta.value=t;ta.select();cp.textContent='Copiez le texte ci-dessous'}};
@@ -917,7 +845,7 @@ function openWorld(){
     const s=state,w=s.world,r=s.rules;
     b.append(el('p','mute','Le narrateur relit tout cela à chaque tour. Vous pouvez tout changer en pleine partie.'));
     const f=(label,obj,key,o)=>{const d=el('div');field(d,label,obj,key,o);b.append(d)};
-    f('Titre de l’histoire',s,'title',{on:()=>{s.autoTitle=false}});
+    f('Nom de la partie',s,'title',{on:()=>{s.autoTitle=false}});
     f('Genre et ton',w,'tone');
     f('Univers (lore)',w,'lore',{area:1,rows:10});
     f('Lois du monde',w,'laws',{area:1,rows:4});
