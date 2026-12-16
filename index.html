@@ -261,15 +261,26 @@ const arr=x=>Array.isArray(x)?x:[];
 const same=(a,b)=>String(a).toLowerCase()===String(b).toLowerCase();
 const hpM=()=>Math.max(1,num(state.hpMax)||100);
 const mpM=()=>Math.max(0,num(state.manaMax));
+const CHARTER=[
+['causalite','Causalité','Toute action a des conséquences plausibles, immédiates ou différées (témoins, rumeurs, coûts, rancunes, dettes). Rien n’arrive sans cause, rien ne disparaît sans effet.'],
+['continuite','Continuité','Ne jamais contredire un fait établi (état, monde établi, chronique, derniers échanges). Un mort reste mort, un lieu détruit reste détruit, un objet perdu reste perdu.'],
+['independance','Indépendance des personnages','Personnages et factions ont leurs propres buts, secrets et limites. Ils agissent, mentent, refusent, partent ou changent d’avis selon leur intérêt, pas selon le confort du héros.'],
+['vivant','Monde vivant','Le monde avance hors du champ du héros (saisons, marchés, rivalités, rumeurs, conflits). Le jeu montre régulièrement la trace d’un événement que le héros n’a pas provoqué.'],
+['echelle','Proportion','Dangers, adversaires, récompenses et prix sont à l’échelle du héros (âge, niveau, rang, fortune) et de la zone. Pas de cadeau gratuit, pas de mur sans issue.'],
+['liberte','Liberté du héros','Le héros peut tout tenter, même l’absurde ou l’interdit, et le monde réagit avec logique. Le jeu propose des accroches, ne force jamais un chemin, n’agit jamais à sa place.'],
+['prerequis','Prérequis','Institutions, métiers et pouvoirs ont des conditions (inscription, grade, apprentissage, argent, autorisation). Rien ne s’obtient en les sautant : les étapes se jouent.'],
+['rythme','Rythme varié','Alterner action, vie quotidienne, découverte et calme ; sauter le temps quand rien d’important ne se passe ; éviter un rebondissement à chaque tour et les quêtes qui s’empilent.']
+];
+function chOn(s,id){return !(s.rules&&s.rules.charter&&s.rules.charter[id]===false)}
 function blank(f){
   f=f||{};
   return{v:2,id:uidn(),title:f.title||'',autoTitle:!f.title,created:Date.now(),saved:0,
   world:Object.assign({lore:'',laws:'',premise:'',tone:''},f.world),
-  rules:Object.assign({success:'always',death:'revive',length:'moyen',bonus:'',equip:'ia'},f.rules),
+  rules:Object.assign({success:'always',death:'revive',length:'moyen',bonus:'',equip:'ia',charter:{}},f.rules),
   hero:Object.assign({name:'',gender:'',age:'',race:'',cls:'',origin:'',look:'',trait:'',skills:[],spells:[]},f.hero),
   hp:f.hpMax||100,hpMax:f.hpMax||100,mana:f.manaMax==null?100:f.manaMax,manaMax:f.manaMax==null?100:f.manaMax,gold:f.gold||0,xp:0,level:f.level||1,
   equip:{tete:'',main:'',autre:'',corps:'',pieds:'',anneau:''},items:f.items||[],npcs:[],places:[],notes:[],threads:[],time:'',quests:[],
-  location:'',chronicle:[],recent:[],log:[],choices:[],note:'',dead:false};
+  location:'',turn:0,chronicle:[],recent:[],log:[],choices:[],note:'',dead:false};
 }
 function fromV1(o){
   const h=o.hero||{};
@@ -326,6 +337,10 @@ async function loadRemote(){
 }
 
 /* ---------- consignes au narrateur ---------- */
+function charterText(s){
+  const on=CHARTER.filter(c=>chOn(s,c[0]));
+  return on.length?'CADRE NARRATIF (principes du jeu, valables pour toute la partie)\n'+on.map(c=>'- '+c[1]+' : '+c[2]).join('\n'):'';
+}
 function rulesText(s){
   const r=s.rules;
   const len={court:'80 à 140 mots',moyen:'120 à 260 mots',long:'250 à 450 mots'}[r.length]||'120 à 260 mots';
@@ -377,6 +392,8 @@ LE TEMPS ET LES ÂGES
 - Le temps n’est pas un tour égale un instant. Quand rien d’important ne se passe, fais avancer le temps par scènes marquantes (« Trois ans plus tard… »), en gardant toujours une décision à prendre. Mets à jour effets.temps et, si l’âge change, effets.age.
 - Si le joueur décrit une vie entière (naissance, enfance, éveil d’un pouvoir, école…), joue-la étape par étape, une scène clé à la fois, avec des sauts de temps cohérents. Un nourrisson ne parle ni ne marche : ses choix portent sur ce qu’il perçoit, comprend, ressent, tente, et sur ses premiers contacts avec le monde et ses pouvoirs.
 
+${charterText(s)}
+
 STYLE
 - Deuxième personne du pluriel (« vous »), présent. ${len} par tour.
 - Écriture sobre et précise : phrases courtes, détails concrets (sons, odeurs, lumière, gestes), non-dits. Pas de formules creuses, pas d’adjectifs empilés. Laisse des silences.
@@ -406,7 +423,7 @@ Exactement 3 choix courts (8 mots maximum), concrets, différents, tous réalisa
 
 FORMAT DE RÉPONSE
 [PLAN]…[/PLAN], puis le récit, puis une ligne contenant exactement ===DATA=== suivie d’un objet JSON valide, sans balise de code :
-{"choix":["…","…","…"],"effets":{"pv":0,"mana":0,"or":0,"xp":0,"objets_gagnes":[{"nom":"…","description":"…","quantite":1,"emplacement":"tete|main|autre|corps|pieds|anneau ou vide"}],"objets_perdus":["nom exact"],"competences":[{"nom":"…","description":"…"}],"sorts":[{"nom":"…","description":"…","cout":0}],"personnages":[{"nom":"…","role":"…","attitude":"allié|neutre|hostile"}],"lieu":"nom du lieu actuel","quetes":[{"titre":"…","description":"…","statut":"en cours|terminée|échouée"}],"codex":[{"titre":"…","texte":"…"}],"temps":"","age":"","fils_ouverts":["…"],"fils_clos":["texte exact du fil réglé"],"monde":"","titre":""},"resume":"une phrase qui résume ce tour pour la chronique"}
+{"choix":["…","…","…"],"effets":{"pv":0,"mana":0,"or":0,"xp":0,"objets_gagnes":[{"nom":"…","description":"…","quantite":1,"emplacement":"tete|main|autre|corps|pieds|anneau ou vide"}],"objets_perdus":["nom exact"],"competences":[{"nom":"…","description":"…"}],"sorts":[{"nom":"…","description":"…","cout":0}],"personnages":[{"nom":"…","role":"…","attitude":"allié|neutre|hostile","objectif":"ce que ce personnage veut de son côté, facultatif"}],"lieu":"nom du lieu actuel","quetes":[{"titre":"…","description":"…","statut":"en cours|terminée|échouée"}],"codex":[{"titre":"…","texte":"…"}],"temps":"","age":"","fils_ouverts":["…"],"fils_clos":["texte exact du fil réglé"],"monde":"","titre":""},"resume":"une phrase qui résume ce tour pour la chronique"}
 Mets 0, "" ou des listes vides quand rien ne change. xp de 5 à 40 pour un exploit ou une découverte. "emplacement" seulement pour un objet que le héros équipe tout de suite. "codex" pour chaque fait de monde nouveau et durable (titre court, texte d’une ou deux phrases). "age" : l’âge actuel du héros, seulement quand il change. "temps" : le jour et le moment actuels (ex. « Jour 3, soir »), à chaque tour où le temps a avancé. "fils_ouverts" : une promesse, menace, rumeur, dette ou conséquence qui reviendra plus tard (une phrase chacune, 1 à 2 par tour au plus). "monde" et "titre" uniquement au tout début, si aucun univers n’était défini.`;
 }
 const lst=(a,f)=>a.length?a.map(f).join(' ; '):'aucun';
@@ -423,6 +440,14 @@ function constraints(){
   if(s.world.lore.trim())out.push('Rappel du cadre : '+s.world.lore.trim().slice(0,500));
   out.push('Or : '+s.gold+'. Lieu : '+(s.location||'inconnu')+'. Propose uniquement des quêtes, rencontres et choix plausibles pour lui.');
   return out.join('\n');
+}
+function pulse(s){
+  if(!chOn(s,'vivant')||!(s.turn>0))return '';
+  const out=[];
+  const old=s.threads.filter(t=>t.x&&(s.turn-(t.t==null?s.turn:t.t))>=8)[0];
+  if(old)out.push('Le fil « '+old.x+' » est ouvert depuis longtemps : fais-le évoluer ce tour (il avance, se complique ou se règle), ou clos-le dans fils_clos.');
+  if(s.turn%4===0)out.push('Le monde a bougé hors de la vue du héros : montre dans ce tour la trace d’un événement qu’il n’a pas provoqué (nouvelle, rumeur, conséquence d’un acte d’un personnage ou d’une faction), sans en faire une quête.');
+  return out.length?'\n\nPOULS DU MONDE (à intégrer naturellement, sans le signaler)\n- '+out.join('\n- '):'';
 }
 function prompt(action){
   const s=state,h=s.hero,w=s.world;
@@ -443,13 +468,13 @@ function prompt(action){
   '\nLieu : '+(s.location||'inconnu')+(s.time?' | Moment : '+s.time:'')+
   '\nÉquipé : '+eq+
   '\nSac : '+lst(s.items,i=>i.n+(i.q>1?' x'+i.q:'')+(i.d?' ('+i.d+')':''))+
-  '\nPersonnages connus : '+lst(s.npcs,p=>p.n+' ('+[p.r,p.a].filter(Boolean).join(', ')+')')+
+  '\nPersonnages connus : '+lst(s.npcs,p=>p.n+' ('+[p.r,p.a].filter(Boolean).join(', ')+(p.g?' ; veut : '+p.g:'')+')')+
   '\nQuêtes : '+lst(s.quests,q=>q.t+' ['+q.s+']'+(q.d?' : '+q.d:''))+
   (s.threads.length?'\nFILS EN COURS (à faire avancer ou revenir quand c’est logique) : '+s.threads.map(t=>t.x).filter(Boolean).join(' ; '):'')+
   (s.notes.length?'\n\nMONDE ÉTABLI (faits canoniques, ne jamais les contredire)\n'+s.notes.slice(-40).map(n=>'- '+n.n+(n.x?' : '+n.x.slice(0,240):'')).join('\n'):'')+
   '\n\nCHRONIQUE (du plus ancien au plus récent)\n'+(s.chronicle.length?s.chronicle.slice(-50).map(c=>'- '+c).join('\n'):'(début de la partie)')+
   '\n\nDERNIERS ÉCHANGES\n'+(s.recent.length?s.recent.map(r=>'Joueur : '+r.a+'\nRécit : '+r.n).join('\n\n'):'(aucun)')+
-  (s.note?'\n\nNOTE DU JEU\n'+s.note:'')+
+  (s.note?'\n\nNOTE DU JEU\n'+s.note:'')+pulse(s)+
   '\n\nCONTRAINTES DU HÉROS (faits absolus pour ce tour)\n'+constraints()+
   '\n\nACTION DU JOUEUR\n'+action;
 }
@@ -489,10 +514,11 @@ function addItem(s,n,d,q){
 }
 function apply(d){
   const s=state,e=(d&&typeof d.effets==='object'&&d.effets)||{},fx=[],notes=[];
+  s.turn=(s.turn|0)+1;
   const pv=num(e.pv),mp=num(e.mana),or=num(e.or),xp=num(e.xp);
   if(pv){s.hp=Math.max(0,Math.min(hpM(),s.hp+pv));fx.push((pv>0?'+':'−')+Math.abs(pv)+' PV')}
   if(mp){s.mana=Math.max(0,Math.min(mpM(),s.mana+mp));fx.push((mp>0?'+':'−')+Math.abs(mp)+' mana')}
-  if(or){s.gold=Math.max(0,s.gold+or);fx.push((or>0?'+':'−')+Math.abs(or)+' or')}
+  if(or){const nv=s.gold+or;if(nv<0){notes.push('Le narrateur a retiré plus d’or que vous n’en aviez : le solde est ramené à 0.');s.note=(s.note?s.note+' ':'')+'Le héros n’a pas assez d’or pour la dépense prévue : joue-le (refus, dette, marchandage).'}s.gold=Math.max(0,nv);fx.push((or>0?'+':'−')+Math.abs(or)+' or')}
   for(const o of arr(e.objets_gagnes)){
     const n=str(o&&o.nom);if(!n)continue;const d2=str(o.description),q=Math.max(1,num(o.quantite)||1),sl=str(o.emplacement).toLowerCase();
     if(SLOTKEYS.includes(sl)&&!s.equip[sl])s.equip[sl]=n;else addItem(s,n,d2,q);
@@ -506,7 +532,7 @@ function apply(d){
   }
   for(const c of arr(e.competences)){const n=str(c&&c.nom);if(!n||s.hero.skills.some(x=>same(x.n,n)))continue;s.hero.skills.push({n,d:str(c.description)});fx.push('Compétence : '+n)}
   for(const c of arr(e.sorts)){const n=str(c&&c.nom);if(!n||s.hero.spells.some(x=>same(x.n,n)))continue;s.hero.spells.push({n,d:str(c.description),c:Math.max(0,num(c.cout))});fx.push('Sort : '+n)}
-  for(const p of arr(e.personnages)){const n=str(p&&p.nom);if(!n)continue;const o=s.npcs.find(x=>same(x.n,n));const r=str(p.role),a=str(p.attitude);if(o){if(r)o.r=r;if(a)o.a=a}else{s.npcs.push({n,r,a});fx.push('Rencontre : '+n)}}
+  for(const p of arr(e.personnages)){const n=str(p&&p.nom);if(!n)continue;const o=s.npcs.find(x=>same(x.n,n));const r=str(p.role),a=str(p.attitude),g=str(p.objectif);if(o){if(r)o.r=r;if(a)o.a=a;if(g)o.g=g}else{s.npcs.push({n,r,a,g});fx.push('Rencontre : '+n)}}
   const lieu=str(e.lieu);if(lieu&&!same(lieu,s.location||'')){s.location=lieu;if(!s.places.some(x=>same(x.n,lieu)))s.places.push({n:lieu,x:''});fx.push('Lieu : '+lieu)}
   for(const q of arr(e.quetes)){
     const t=str(q&&q.titre);if(!t)continue;
@@ -516,7 +542,7 @@ function apply(d){
     else{s.quests.push({t,d:str(q.description),s:st});fx.push((st==='terminée'?'Quête terminée : ':st==='échouée'?'Quête échouée : ':'Quête : ')+t)}
   }
   for(const c of arr(e.codex)){const n=str(c&&c.titre);if(!n)continue;const x=long(c.texte);const o=s.notes.find(k=>same(k.n,n));if(o)o.x=x||o.x;else{s.notes.push({n,x});fx.push('Codex : '+n)}}
-  for(const t of arr(e.fils_ouverts)){const x=str(t);if(x&&!s.threads.some(k=>same(k.x,x)))s.threads.push({x})}
+  for(const t of arr(e.fils_ouverts)){const x=str(t);if(x&&!s.threads.some(k=>same(k.x,x)))s.threads.push({x,t:s.turn})}
   for(const t of arr(e.fils_clos)){const x=str(t).toLowerCase();if(!x)continue;const k=s.threads.findIndex(q=>q.x.toLowerCase()===x||q.x.toLowerCase().includes(x)||x.includes(q.x.toLowerCase()));if(k>=0)s.threads.splice(k,1)}
   s.threads=s.threads.slice(-12);
   const tm=str(e.temps);if(tm)s.time=tm;
@@ -840,7 +866,7 @@ function renderPanel(){
     if(!n)body.append(el('p','mute','Aucune quête ici.'));
     listEd(body,s.quests,[{k:'t',ph:'Titre de la quête'},{k:'d',ph:'Description',area:1},{k:'s',ph:'Statut',sel:st}],'Ajouter une quête',()=>({t:'',d:'',s:pan.sub}),q=>q.s===pan.sub);
   }else{
-    if(pan.sub==='pers'){listEd(body,s.npcs,[{k:'n',ph:'Nom'},{k:'r',ph:'Rôle ou description'},{k:'a',ph:'Attitude',sel:[['',' — '],['allié','Allié'],['neutre','Neutre'],['hostile','Hostile']]}],'Ajouter un personnage',()=>({n:'',r:'',a:'neutre'}))}
+    if(pan.sub==='pers'){listEd(body,s.npcs,[{k:'n',ph:'Nom'},{k:'r',ph:'Rôle ou description'},{k:'a',ph:'Attitude',sel:[['',' — '],['allié','Allié'],['neutre','Neutre'],['hostile','Hostile']]},{k:'g',ph:'Ce qu’il veut (facultatif)'}],'Ajouter un personnage',()=>({n:'',r:'',a:'neutre'}))}
     else if(pan.sub==='lieux'){
       body.append(el('p','hint','Lieu actuel : '+(s.location||'inconnu')));
       const c=el('div','card');field(c,'Lieu actuel',s,'location');field(c,'Moment',s,'time');body.append(c);
@@ -879,6 +905,10 @@ function openWorld(){
     f('Lois du monde',w,'laws',{area:1,rows:4});
     f('Consignes permanentes au narrateur',r,'bonus',{area:1,rows:3});
     const sel=(label,key,opts)=>{const d=el('div');d.append(el('label','lab',label));const i=el('select');for(const [v,t] of opts){const o=el('option',null,t);o.value=v;i.append(o)}i.value=r[key];i.onchange=()=>{r[key]=i.value;changed()};d.append(i);b.append(d)};
+    b.append(el('h3','lab','Cadre narratif'));
+    b.append(el('p','mute','Principes génériques qui gardent le récit logique, indépendant et vivant. Décochez ceux que vous ne voulez pas.'));
+    r.charter=r.charter||{};
+    for(const c of CHARTER){const row=el('label','chk');const i=el('input');i.type='checkbox';i.checked=chOn(s,c[0]);i.onchange=()=>{r.charter[c[0]]=i.checked;changed()};row.append(i,el('span',null,' '+c[1]));row.title=c[2];const d=el('p','mute',c[2]);d.style.margin='0 0 8px 24px';b.append(row,d)}
     sel('Réussite des actions','success',RSUCC);sel('Mort du héros','death',RDEATH);sel('Longueur des passages','length',RLEN);
     const ok=btn('Fermer','btn main');ok.style.marginTop='16px';ok.onclick=()=>{save();closeSheet()};b.append(ok);
   });
