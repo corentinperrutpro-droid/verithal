@@ -1,0 +1,903 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mondes libres</title>
+<meta name="claude:search" content="Jeu de rôle textuel libre en solo : une IA raconte l'histoire de votre héros dans le monde que vous inventez, ou qu'elle invente. Plusieurs histoires en parallèle, héros entièrement réglable avant et pendant la partie (compétences, sorts, équipement, quêtes, codex), trois choix à chaque tour ou une action écrite librement.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Lato:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0b0d12;--pan:#141822;--pan2:#1b2130;--line:#2a3246;--ink:#ece8df;--mute:#9ba4b6;--sys:#5b86ff;--sysbg:#0e1a3a;--gold:#e8b85c;--hp:#e5484d;--mana:#4f7dff;--navh:58px}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Lato,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Cinzel,Georgia,serif;font-weight:700;color:#f4ead2}
+button{font:inherit;color:inherit;cursor:pointer}
+input,textarea,select{font:16px/1.45 Lato,system-ui,sans-serif;color:var(--ink);background:var(--pan2);border:1px solid var(--line);border-radius:10px;padding:11px 12px;width:100%}
+textarea{resize:vertical}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.btn{min-height:46px;padding:10px 18px;border-radius:12px;border:1px solid var(--line);background:var(--pan2)}
+.btn.main{background:var(--gold);color:#1a1205;border-color:var(--gold);font-weight:700}
+.btn.del{min-height:40px;padding:6px 12px;font-size:14px;color:#ff9a9c;background:transparent;border-color:#5a2a2e}
+.screen{display:none}.wrap{max-width:720px;margin:0 auto}.mute{color:var(--mute)}
+.sys{border:1px solid var(--sys);background:var(--sysbg);border-radius:12px;padding:12px 16px;margin:0 0 1.1em;box-shadow:0 0 28px #5b86ff2e}
+.sys b{display:block;font-family:Cinzel,serif;color:#a9c0ff;font-size:14px;margin-bottom:4px}.sys p{margin:0 0 .5em}.sys p:last-child{margin:0}
+.lab{display:block;font-weight:700;margin:18px 0 6px}
+.hint{color:var(--mute);font-size:14px;margin:-2px 0 8px}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.problem{border:1px solid #5a2a2e;background:#1e1114;border-radius:12px;padding:12px 16px;margin:0 0 16px}
+.problem p{margin:0 0 8px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips label{position:relative}
+.chips input{position:absolute;opacity:0;width:1px;height:1px}
+.chips span{display:inline-flex;align-items:center;min-height:42px;padding:0 15px;border-radius:99px;border:1px solid var(--line);background:var(--pan2);font-size:15px}
+.chips input:checked+span{border-color:var(--gold);color:var(--gold);background:#2a2214}
+.chips input:focus-visible+span{outline:2px solid var(--gold);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#home.on{display:block;padding:28px 16px 48px;background:radial-gradient(ellipse at 50% 0%,#18234d 0%,var(--bg) 55%)}
+#home svg{display:block;margin:0 auto;width:120px;height:120px}
+#home h1{font-size:clamp(30px,8vw,44px);line-height:1.05;margin:8px 0 8px;text-align:center}
+#home .sub{color:var(--mute);text-align:center;max-width:28em;margin:0 auto 22px}
+.story-card{display:block;width:100%;text-align:left;border:1px solid var(--line);background:var(--pan);border-radius:14px;padding:14px 16px;margin:0 0 10px}
+.story-card:hover{border-color:var(--gold)}
+.story-card b{display:block;font-family:Cinzel,serif;font-size:18px;color:#f4ead2}
+.story-card small{display:block;color:var(--mute);font-size:14px}
+.story-row{display:flex;gap:8px;align-items:stretch;margin-bottom:10px}
+.story-row .story-card{margin:0;flex:1}
+.story-row .btn.del{align-self:center}
+.pulse{animation:pulse 5s ease-in-out infinite}@keyframes pulse{50%{opacity:.65}}
+</style>
+<section id="home" class="screen on"><div class="wrap">
+<svg viewBox="0 0 120 120" role="img" aria-label="Étoile à huit branches"><defs><radialGradient id="hg"><stop offset="0" stop-color="#fffbe8"/><stop offset=".4" stop-color="#f1c66a"/><stop offset="1" stop-color="#f1c66a" stop-opacity="0"/></radialGradient></defs><circle class="pulse" cx="60" cy="60" r="56" fill="url(#hg)" opacity=".55"/><circle cx="60" cy="60" r="44" fill="none" stroke="#33407a"/><path d="M60 14 66 54 106 60 66 66 60 106 54 66 14 60 54 54Z" fill="#fffdf2"/><path d="M28 28 56 56M92 28 64 56M28 92 56 64M92 92 64 64" stroke="#f1c66a" stroke-opacity=".5" stroke-width="2"/></svg>
+<h1>Mondes libres</h1>
+<p class="sub">Inventez votre monde ou laissez l’IA le créer. Votre héros, vos règles, autant d’histoires que vous voulez.</p>
+<div class="btns" style="justify-content:center;margin:0 0 22px"><button class="btn main" id="b-new" type="button">Nouvelle histoire</button></div>
+<div id="h-list"></div>
+<details id="h-imp"><summary>Importer une sauvegarde</summary>
+<textarea id="h-imp-t" rows="4" placeholder="Collez ici une sauvegarde copiée depuis le menu d’une histoire" aria-label="Sauvegarde à importer"></textarea>
+<div class="btns"><button class="btn" id="b-imp" type="button">Importer</button></div></details>
+<p class="mute" id="h-note" style="font-size:13px;margin-top:20px">Le narrateur utilise votre compte Claude : la première action vous demandera l’autorisation.</p>
+</div></section>
+
+<style>
+#create.on{display:block;padding:22px 16px 56px}
+#create h2{font-size:23px;line-height:1.1;margin:34px 0 4px}
+#create h2:first-of-type{margin-top:18px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.row3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+details{margin-top:16px;border:1px solid var(--line);border-radius:14px;padding:12px 16px;background:var(--pan)}
+summary{cursor:pointer;font-weight:700;min-height:28px}
+#f-lore{height:240px}
+.err{color:#ff8b8e;min-height:1.4em;margin:14px 0 0}
+.go{width:100%;margin-top:10px}
+</style>
+<section id="create" class="screen"><div class="wrap">
+<div class="sys"><b>NOUVELLE HISTOIRE</b><p>Tout est facultatif sauf le nom du héros. Ce que vous laissez vide, l’IA l’invente. Tout reste modifiable pendant la partie.</p></div>
+
+<h2>1. Le monde</h2>
+<p class="hint">Partez d’un modèle ou de rien. Tous les champs restent libres.</p>
+<div class="chips" id="f-tpls"></div>
+<label class="lab" for="f-title">Titre de l’histoire <span class="mute">(facultatif)</span></label>
+<input id="f-title" maxlength="80" placeholder="Ex. : La Chute de la tour grise">
+<label class="lab" for="f-premise">Comment commence l’histoire ?</label>
+<textarea id="f-premise" rows="3" maxlength="1200" placeholder="Ex. : Je me réveille dans une cellule, sans souvenir, et j’entends des pas. Ou laissez vide."></textarea>
+<label class="lab" for="f-tone">Genre et ton</label>
+<input id="f-tone" maxlength="160" placeholder="Ex. : fantasy sombre, drôle, politique, horreur, romance…">
+<details><summary>Univers détaillé et lois du monde</summary>
+<p class="hint">Si l’univers est vide, l’IA invente un monde cohérent dès le début. Vos lois passent avant tout le reste.</p>
+<label class="lab" for="f-lore">Univers (lore)</label><textarea id="f-lore" maxlength="30000"></textarea>
+<label class="lab" for="f-laws">Lois du monde</label><textarea id="f-laws" rows="3" maxlength="5000" placeholder="Ex. : La magie coûte un souvenir. Les dragons parlent toutes les langues."></textarea>
+</details>
+
+<h2>2. Le héros</h2>
+<label class="lab" for="h-name">Nom</label>
+<input id="h-name" maxlength="40" autocomplete="off" placeholder="Ex. : Kael">
+<div class="row2">
+<div><label class="lab" for="h-gender">Genre</label><input id="h-gender" maxlength="30" list="dl-gender" placeholder="Libre"><datalist id="dl-gender"><option>Homme</option><option>Femme</option><option>Non précisé</option></datalist></div>
+<div><label class="lab" for="h-age">Âge</label><input id="h-age" maxlength="20" placeholder="Ex. : 27"></div>
+</div>
+<div class="row2">
+<div><label class="lab" for="h-race">Race ou espèce</label><input id="h-race" maxlength="40" list="dl-race" placeholder="Libre"><datalist id="dl-race"><option>Humain</option><option>Elfe</option><option>Nain</option><option>Orc</option><option>Demi-dragon</option><option>Démon</option><option>Ange</option><option>Vampire</option><option>Esprit</option><option>Robot</option><option>Extraterrestre</option></datalist></div>
+<div><label class="lab" for="h-cls">Classe ou métier</label><input id="h-cls" maxlength="40" list="dl-cls" placeholder="Libre"><datalist id="dl-cls"><option>Guerrier</option><option>Mage</option><option>Voleur</option><option>Soigneur</option><option>Rôdeur</option><option>Détective</option><option>Pilote</option><option>Marchand</option></datalist></div>
+</div>
+<label class="lab" for="h-origin">Passé et origine</label>
+<textarea id="h-origin" rows="3" maxlength="900" placeholder="D’où venez-vous ? Qu’est-ce qui vous a mis sur la route ?"></textarea>
+<label class="lab" for="h-look">Apparence</label>
+<input id="h-look" maxlength="200" placeholder="Ex. : grande cicatrice au visage, cape grise">
+<label class="lab" for="h-trait">Caractère</label>
+<input id="h-trait" maxlength="200" placeholder="Ex. : têtu, loyal, curieux, sarcastique">
+<label class="lab" for="h-skills">Compétences de départ</label>
+<p class="hint">Une par ligne, au format « Nom : ce qu’elle permet ». Aucune limite. Laissez vide pour que l’histoire vous en donne.</p>
+<textarea id="h-skills" rows="4" maxlength="3000" placeholder="Voile du Néant : effacer ce que je touche&#10;Œil du chasseur : voir les traces de loin"></textarea>
+<label class="lab" for="h-spells">Sorts et pouvoirs</label>
+<p class="hint">Même format, avec le coût en mana entre parenthèses si vous voulez.</p>
+<textarea id="h-spells" rows="3" maxlength="3000" placeholder="Trait de feu (0) : un projectile de feu&#10;Soin (10) : refermer une blessure"></textarea>
+<div class="row3">
+<div><label class="lab" for="s-hp">PV max</label><input id="s-hp" type="number" inputmode="numeric" min="1" value="100"></div>
+<div><label class="lab" for="s-mp">Mana max</label><input id="s-mp" type="number" inputmode="numeric" min="0" value="100"></div>
+<div><label class="lab" for="s-lv">Niveau</label><input id="s-lv" type="number" inputmode="numeric" min="1" value="1"></div>
+</div>
+<div class="row2">
+<div><label class="lab" for="s-gold">Or de départ</label><input id="s-gold" type="number" inputmode="numeric" min="0" value="0"></div>
+</div>
+<span class="lab">Équipement de départ</span>
+<div class="chips" id="s-equip"></div>
+<label class="lab" for="s-items">Objets que vous possédez déjà</label>
+<textarea id="s-items" rows="3" maxlength="3000" placeholder="Une ligne par objet. Ex. : Épée rouillée&#10;Carte du royaume&#10;Potion de soin x3"></textarea>
+
+<h2>3. Règles du jeu</h2>
+<span class="lab">Réussite des actions</span>
+<div class="chips" id="r-success"></div>
+<span class="lab">Mort du héros</span>
+<div class="chips" id="r-death"></div>
+<span class="lab">Longueur des passages</span>
+<div class="chips" id="r-length"></div>
+<label class="lab" for="r-bonus">Consignes permanentes au narrateur <span class="mute">(facultatif)</span></label>
+<textarea id="r-bonus" rows="3" maxlength="2000" placeholder="Ex. : Ajoute beaucoup d’humour. Pas de combats trop longs. Les PNJ me tutoient."></textarea>
+
+<p class="err" id="c-err" role="alert"></p>
+<button class="btn main go" id="b-born" type="button">Commencer l’histoire</button>
+<button class="btn go" id="b-back" type="button" style="background:transparent">Retour</button>
+</div></section>
+
+<style>
+#game.on{display:flex;flex-direction:column;height:100dvh}
+.bar{flex:none;padding:8px 14px 10px;background:var(--pan);border-bottom:1px solid var(--line)}
+.who{font-family:Cinzel,serif;font-size:17px;color:#f4ead2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.meters{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:12px;align-items:end;margin-top:6px;font-size:13px;color:var(--mute)}
+.meter strong{color:var(--ink);margin-left:4px}
+.meter i{display:block;height:8px;border-radius:4px;background:#232a3a;overflow:hidden;margin-top:3px}
+.meter i b{display:block;height:100%;width:100%;background:var(--hp);transition:width .5s}
+#g-gold{color:var(--gold);font-weight:700;white-space:nowrap}
+#log{flex:1;overflow-y:auto;padding:20px 16px 28px;scroll-padding-top:12px}
+.story p{margin:0 0 .85em}.story em{color:#f4ead2}
+.story hr{border:0;border-top:1px solid var(--line);margin:1.1em 0;width:60%}
+.live{white-space:pre-wrap;color:var(--mute);margin-bottom:1em}
+.you{margin:6px 0 20px auto;max-width:85%;width:fit-content;background:var(--pan2);border:1px solid var(--line);border-radius:14px 14px 4px 14px;padding:10px 14px;font-style:italic}
+.you.ooc{border-style:dashed;border-color:var(--sys);font-style:normal;color:#a9c0ff}
+.fx{display:flex;flex-wrap:wrap;gap:6px;margin:-2px 0 20px}
+.fx span{font-size:13px;padding:3px 10px;border-radius:99px;background:var(--pan2);border:1px solid var(--line);color:var(--gold)}
+.fx .neg{color:#ff9a9c;border-color:#5a2a2e}
+.choices{display:grid;gap:8px;margin:6px 0 10px}
+.choices button{display:flex;gap:10px;align-items:baseline;text-align:left;min-height:46px;padding:10px 14px;border-radius:12px;background:var(--pan);border:1px solid var(--line)}
+.choices button:hover{border-color:var(--gold)}
+.choices button b{color:var(--gold);font-family:Cinzel,serif}
+.again{background:none;border:0;color:var(--mute);text-decoration:underline;font-size:14px;min-height:44px;padding:0}
+.dock{flex:none;background:var(--pan);border-top:1px solid var(--line);padding:8px 14px 8px}
+.say{display:flex;gap:8px}
+.say textarea{resize:none;height:48px;flex:1}
+.say .send{flex:none;width:52px;border-radius:12px;background:var(--gold);color:#1a1205;border:0;display:grid;place-items:center}
+.say .ooc{flex:none;width:52px;border-radius:12px;background:transparent;border:1px solid var(--line);font-size:12px;line-height:1.1;color:var(--mute)}
+.say .ooc[aria-pressed=true]{border-color:var(--sys);color:#a9c0ff;background:var(--sysbg)}
+.thinking{display:none;align-items:center;justify-content:space-between;gap:10px;color:var(--mute);margin-bottom:8px}
+.dots::after{content:'';animation:dots 1.4s steps(4) infinite}@keyframes dots{0%{content:''}25%{content:'.'}50%{content:'..'}75%{content:'...'}}
+#game.busy .thinking{display:flex}
+#game.busy .say{opacity:.45;pointer-events:none}
+.nav{flex:none;height:var(--navh);display:grid;grid-template-columns:repeat(6,minmax(0,1fr));background:#0f131c;border-top:1px solid var(--line);position:relative;z-index:12}
+.nav button{background:transparent;border:0;border-top:2px solid transparent;font:700 11px/1.2 Cinzel,serif;color:var(--mute);padding:6px 0 0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
+.nav button svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.nav button.on{color:var(--gold);border-top-color:var(--gold);background:#1a1710}
+#panel{position:fixed;left:0;right:0;top:0;bottom:var(--navh);z-index:10;background:var(--bg);display:none;flex-direction:column}
+#panel.on{display:flex}
+.phead{flex:none;padding:14px 16px 8px;text-align:center}
+.phead h2{margin:0;font-size:24px;letter-spacing:.04em;text-transform:uppercase}
+.seg{display:flex;gap:8px;padding:6px 16px 10px;max-width:720px;margin:0 auto;width:100%}
+.seg button{flex:1;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--pan2);font-family:Cinzel,serif;font-weight:700;font-size:14px;color:var(--mute)}
+.seg button.on{background:linear-gradient(#c0392b,#8e1f16);border-color:#e0553f;color:#fff}
+#p-body{flex:1;overflow-y:auto;padding:6px 16px 30px}
+.card{border:1px solid var(--line);background:var(--pan);border-radius:14px;padding:12px 14px;margin:0 0 12px}
+.k{font:700 12px Cinzel,serif;color:var(--gold);letter-spacing:.06em;text-transform:uppercase;display:block;margin:12px 0 4px}
+.card>.k:first-child,.card>div:first-child>.k{margin-top:0}
+.lrow{border:1px solid var(--line);background:var(--pan);border-radius:14px;padding:10px;margin:0 0 10px;display:grid;gap:8px}
+.lrow .btn.del{justify-self:end}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.slots{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+.slots label{display:block;font:700 12px Cinzel,serif;color:var(--gold);text-transform:uppercase;margin-bottom:4px}
+.bigbar{height:10px;border-radius:5px;background:#232a3a;overflow:hidden;margin-top:6px}.bigbar b{display:block;height:100%;background:var(--gold)}
+.sheet{position:fixed;inset:0;z-index:20;background:#000b;display:none;align-items:flex-end;justify-content:center}
+.sheet.on{display:flex}
+.sheet>div{width:100%;max-width:720px;max-height:92dvh;overflow-y:auto;background:var(--pan);border:1px solid var(--line);border-radius:18px 18px 0 0;padding:16px 18px 30px}
+.shead{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.shead h2{margin:0;font-size:24px;line-height:1.1}
+#s-body h3{font-size:16px;margin:22px 0 6px}
+#s-body textarea{margin-top:4px}
+</style>
+<section id="game" class="screen">
+<header class="bar"><div class="wrap">
+<div class="who" id="g-who"></div>
+<div class="meters">
+<div class="meter">PV<strong id="g-hp"></strong><i><b id="g-hpb"></b></i></div>
+<div class="meter">Mana<strong id="g-mp"></strong><i><b id="g-mpb" style="background:var(--mana)"></b></i></div>
+<div id="g-gold"></div>
+</div></div></header>
+<main id="log"><div class="wrap" id="g-log"></div></main>
+<footer class="dock"><div class="wrap">
+<div class="thinking"><span class="dots">Le narrateur écrit</span><button class="btn" id="b-stop" type="button">Arrêter</button></div>
+<form class="say" id="g-say"><button class="ooc" id="b-ooc" type="button" aria-pressed="false" title="Parler au narrateur sans que le héros agisse">Hors<br>jeu</button><textarea id="g-input" maxlength="800" placeholder="Écrivez votre action…" aria-label="Votre action"></textarea><button class="send" type="submit" aria-label="Envoyer"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></form>
+</div></footer>
+<nav class="nav" id="nav" aria-label="Navigation de la partie"></nav>
+<div id="panel"><div class="phead"><h2 id="p-title"></h2></div><div class="seg" id="p-seg"></div><div id="p-body"></div></div>
+</section>
+
+<div class="sheet" id="sheet"><div role="dialog" aria-modal="true" aria-labelledby="s-title">
+<div class="shead"><h2 id="s-title"></h2><button class="btn" id="b-close" type="button">Fermer</button></div>
+<div id="s-body"></div>
+</div></div>
+
+<script type="text/plain" id="lore-verithal">
+LES CHRONIQUES DE L'OMNYPOTENCE
+
+I. Le Premier Absolu
+Avant le temps, l'espace, la matière et même le Néant, il existait une seule entité : Vérithal. Il n'avait ni créateur, ni origine, ni commencement. Il détenait l'Omnypotence, le pouvoir absolu de créer, modifier, contrôler et annihiler toute chose, sans exception. La création fut le fruit de sa volonté. D'un seul acte, il fit naître les premiers concepts : l'existence et la non-existence, le temps et l'éternité, l'espace et les dimensions, la vie et la mort, la lumière et les ténèbres, la magie et les lois naturelles, la création et la destruction. Ainsi commença la Première Ère.
+
+II. Le Multivers
+Vérithal façonna une infinité d'univers, chacun avec ses lois, ses civilisations, ses espèces et ses systèmes magiques. Certains sont gouvernés par des dieux, d'autres par des dragons ancestraux, des empires mortels ou des entités abstraites.
+Dimensions fondamentales :
+- Royaume Céleste : domaine des dieux et des divinités
+- Abysses Infernaux : territoire des démons
+- Royaume Mortel : monde des races vivantes
+- Royaume Astral : domaine des âmes et des esprits
+- Dimension Primordiale : domaine des premières entités
+- Néant Absolu : absence totale d'existence
+- Royaume du Temps : domaine des chronologies
+
+III. Les Sept Primordiaux
+- L'Architecte de l'Origine : univers, dimensions et structures de la réalité
+- Némésis : incarnation du Néant et de l'annihilation
+- Elyndra : mère de toute vie
+- Azhrael : gardien de toutes les magies
+- Chronéa : souveraine du temps
+- Seraphiel : gardien des lois cosmiques
+- Morrigane : tisseuse des destinées et des possibilités
+Ce ne sont pas des souverains mortels : leurs responsabilités dépassent les frontières des univers.
+
+IV. Les grandes races
+Humains (adaptables, ambitieux, diversifiés), Elfes (longévité, affinité magique), Nains (forge, architecture), Dragons (puissance ancestrale, magie draconique), Démons (pouvoirs infernaux, hiérarchies), Anges (pouvoirs célestes, fonctions divines), Vampires (longévité, magie du sang), Démons anciens (entités infernales supérieures), Esprits (liés aux éléments et aux concepts), Géants (force colossale, magie ancestrale). Chaque race a ses cultures, ses traditions et ses conflits.
+
+V. Empires et royaumes mortels
+- Empire de Draven, dirigé par Kaelthar Draven : puissance militaire
+- Empire de Vaeloria, dirigé par Elyssandra Vaeloria : commerce et magie
+- Empire de Vorn, dirigé par Malachar Vorn : expansion et conquêtes
+- Royaume d'Astéria, dirigé par Aldéric III : chevalerie
+- Royaume de Lumeria, dirigé par Seraphina : magie
+- Royaume de Drakmor, dirigé par Drakthar : dragons
+- Royaume de Sylvaris, dirigé par Isolde : nature
+- Royaume de Noctheris, dirigé par Vaelgrim : ombres
+- Royaume de Frostheim, dirigé par Tharion : glace
+- Royaume d'Eldoria, dirigé par Maëlys : richesse
+Ces puissances vivent d'alliances, de rivalités commerciales, de guerres territoriales, de mariages dynastiques et d'intrigues de cour. Aucun empire n'a d'autorité universelle sur les autres.
+
+VI. Religions
+Le Culte des Sept vénère les Primordiaux. L'Église Céleste croit en la suprématie des divinités. Le Culte du Néant voit la disparition comme la finalité de toute existence. Les Traditions Ancestrales honorent les dragons et les esprits anciens. Les Cultes Mortels vénèrent héros, souverains et divinités locales. Vérithal porte des noms différents selon les peuples, et certains ignorent jusqu'à son existence. Les Sept connaissent sa vraie nature.
+
+VII. Hiérarchie des puissances
+Vérithal, puis les Sept Primordiaux, les divinités suprêmes et entités cosmiques, les dieux majeurs et souverains divins, les empereurs et impératrices, les rois et reines, les princes, princesses et grands-ducs, les ducs, comtes, marquis et seigneurs, les ordres militaires, religieux et magiques, enfin les peuples et citoyens. C'est l'ordre de l'autorité, pas forcément la puissance de chaque être.
+
+VIII. L'Ère des Couronnes (époque actuelle)
+Une période de tensions. Les empires veulent s'étendre, les royaumes renforcent leurs armées, les guildes marchandes accumulent des richesses, les académies découvrent de nouvelles magies. Des cultes anciens refont surface dans les profondeurs. Les dragons ancestraux s'agitent. Certaines divinités réclament plus de pouvoir. Les souverains cherchent des artefacts capables de bouleverser l'équilibre politique. Vérithal demeure au-dessus de tout cela : nul ne sait s'il observe, prépare une nouvelle création ou attend.
+
+IX. Mystères
+Des dimensions oubliées, des artefacts antérieurs aux dieux, les vraies origines de certaines divinités, d'anciennes guerres entre Primordiaux, des civilisations effacées de l'histoire, des secrets que même les Sept ignorent. Le plus grand mystère reste Vérithal lui-même.
+
+X. Principe fondamental
+L'univers est vivant et autonome. Les empereurs gouvernent, les rois complotent, les nobles convoitent les trônes, les aventuriers explorent, les guildes étendent leur influence, les divinités poursuivent leurs ambitions. Les événements ne concernent pas systématiquement Vérithal : il est l'origine de tout, mais chaque civilisation a sa propre histoire.
+
+XI. Le prix de la magie
+La magie est un don qui vient d'Azhrael, et à travers lui de Vérithal. Celui qui l'utilise rend un signe de respect, jamais son sang, sa vie ou ses années. Trois formes, au choix ou combinées : le rituel (geste, signe tracé, paroles de pouvoir, bougie), la prière (quelques mots à Azhrael, aux Sept ou à sa divinité), l'offrande (herbe, goutte de vin, pièce, cristal, fleur). Le prix est léger : aucun coût en PV, rien de permanent, un instant suffit, et l'oublier ne fait jamais échouer un sort. L'honorer au repos restaure tout le mana ; avant un sort puissant, il peut le renforcer.
+</script>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e};
+const btn=(t,cls)=>{const b=el('button',cls||'btn',t);b.type='button';return b};
+const C=window.claude;
+const PROXY='https://xutfwgmogzfuutcqpwni.supabase.co/functions/v1/ia'; // Version autonome : relais vers Gemini / Groq
+const KEY='mondes-libres-v2',OLD='verithal-partie-v1';
+const SLOTS=[['tete','Tête'],['main','Main'],['autre','Autre main'],['corps','Corps'],['pieds','Pieds'],['anneau','Anneau']];
+const SLOTKEYS=SLOTS.map(x=>x[0]);
+const FALLBACK=['Observer les alentours','Parler à la personne la plus proche','Continuer d’avancer'];
+const LORE_V=$('lore-verithal').textContent.trim();
+const TPLS=[
+{id:'libre',n:'Monde libre (l’IA invente)',tone:'',lore:'',premise:''},
+{id:'fantasy',n:'Fantasy',tone:'fantasy épique',lore:'Un monde de fantasy médiévale : royaumes rivaux, magie rare mais bien réelle, donjons oubliés, guildes d’aventuriers, créatures anciennes. Les routes sont dangereuses et les tavernes pleines de rumeurs.'},
+{id:'isekai',n:'Isekai',tone:'isekai, système de niveaux',lore:'Le héros renaît dans un monde de fantasy après sa mort. Un Système affiche ses statistiques et lui accorde une compétence unique. Le monde est vaste, vivant, avec ses royaumes, ses guildes et ses démons.',premise:'Je meurs dans mon ancienne vie et me réveille dans un autre monde.'},
+{id:'scifi',n:'Science-fiction',tone:'space opera',lore:'Une galaxie colonisée : stations orbitales, corporations puissantes, vaisseaux à saut, IA, planètes frontières et ruines extraterrestres. La loi s’arrête là où le signal radio s’arrête.'},
+{id:'postapo',n:'Post-apocalyptique',tone:'survie, rude',lore:'Un monde ravagé : cités-forteresses, zones contaminées, caravanes, ressources rares, factions qui se disputent l’eau et le carburant, mutations étranges.'},
+{id:'moderne',n:'Enquête moderne',tone:'thriller, mystère',lore:'Aujourd’hui, dans une grande ville. Pas de magie ouverte, mais des secrets, des disparitions, des organisations discrètes et des indices à relier.'},
+{id:'horreur',n:'Horreur',tone:'horreur lente, angoissante',lore:'Un lieu isolé où quelque chose ne va pas. L’horreur est suggérée avant d’être montrée : bruits, absences, objets déplacés, habitants qui mentent.'},
+{id:'verithal',n:'Vérithal (mon univers)',tone:'fantasy cosmique',lore:LORE_V}
+];
+const RSUCC=[['always','Le héros ne rate jamais'],['real','Il peut échouer']];
+const RDEATH=[['revive','Jamais de mort définitive'],['real','Mort réelle']];
+const RLEN=[['court','Court'],['moyen','Moyen'],['long','Long']];
+const REQ=[['ia','Adapté au héros'],['top','Le meilleur possible'],['rien','Rien']];
+
+let lib=[],state=null,sample=null,db=null,uid=null,busy=false,ctl=null,snap=null,last=null,writing=Promise.resolve(),pan=null,ooc=false;
+
+function use(name,ms){if(!C||!C.use)return Promise.resolve(null);return Promise.race([C.use(name).catch(()=>null),new Promise(r=>setTimeout(()=>r(null),ms))])}
+use('sample',60000).then(s=>{if(s)sample=s});
+const storeReady=(async()=>{try{const [d,u]=await Promise.all([use('db',20000),use('user',20000)]);if(d&&u){const id=await u.id();if(id){db=d;uid=String(id)}}}catch(e){}})();
+const dpath=k=>'data/users/'+uid+'/'+k;
+const uidn=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+
+/* ---------- données ---------- */
+const num=x=>{x=Number(x);return Number.isFinite(x)?Math.round(x):0};
+const str=x=>typeof x==='string'?x.trim().slice(0,400):'';
+const long=x=>typeof x==='string'?x.trim().slice(0,3000):'';
+const arr=x=>Array.isArray(x)?x:[];
+const same=(a,b)=>String(a).toLowerCase()===String(b).toLowerCase();
+const hpM=()=>Math.max(1,num(state.hpMax)||100);
+const mpM=()=>Math.max(0,num(state.manaMax));
+function blank(f){
+  f=f||{};
+  return{v:2,id:uidn(),title:f.title||'',autoTitle:!f.title,created:Date.now(),saved:0,
+  world:Object.assign({lore:'',laws:'',premise:'',tone:''},f.world),
+  rules:Object.assign({success:'always',death:'revive',length:'moyen',bonus:'',equip:'ia'},f.rules),
+  hero:Object.assign({name:'',gender:'',age:'',race:'',cls:'',origin:'',look:'',trait:'',skills:[],spells:[]},f.hero),
+  hp:f.hpMax||100,hpMax:f.hpMax||100,mana:f.manaMax==null?100:f.manaMax,manaMax:f.manaMax==null?100:f.manaMax,gold:f.gold||0,xp:0,level:f.level||1,
+  equip:{tete:'',main:'',autre:'',corps:'',pieds:'',anneau:''},items:f.items||[],npcs:[],places:[],notes:[],quests:[],
+  location:'',chronicle:[],recent:[],log:[],choices:[],note:'',dead:false};
+}
+function fromV1(o){
+  const h=o.hero||{};
+  const s=blank({title:'Vérithal',world:{lore:o.lore||'',laws:o.laws||''},hero:{name:h.name||'',race:h.race||'',origin:h.origin||'',skills:h.skill?[{n:h.skill.n,d:h.skill.d}]:[]}});
+  s.autoTitle=false;
+  Object.assign(s,{hp:o.hp||100,mana:o.mana==null?100:o.mana,gold:o.gold||0,xp:o.xp||0,level:o.level||1,location:o.location||'',chronicle:arr(o.chronicle),recent:arr(o.recent),log:arr(o.log),choices:arr(o.choices),note:o.note||''});
+  s.items=arr(o.items).map(i=>({n:i.n,d:i.d||'',q:1}));s.npcs=arr(o.npcs);s.places=arr(o.places).map(n=>({n,x:''}));
+  s.quests=arr(o.quests).map(q=>({t:q.t,d:'',s:q.s==='terminée'?'terminée':'en cours'}));
+  s.saved=o.saved||Date.now();return s;
+}
+function fixup(s){
+  const b=blank();for(const k of Object.keys(b))if(s[k]==null)s[k]=b[k];
+  for(const k of ['world','rules','hero','equip'])s[k]=Object.assign({},b[k],s[k]);
+  return s;
+}
+function readLocal(){
+  let out=[];
+  try{const o=JSON.parse(localStorage.getItem(KEY)||'null');if(o&&Array.isArray(o.stories))out=o.stories.map(fixup)}catch(e){}
+  try{const old=JSON.parse(localStorage.getItem(OLD)||'null');if(old&&old.hero&&!out.some(x=>x.fromOld)){const s=fromV1(old);s.fromOld=true;out.push(s)}}catch(e){}
+  return out;
+}
+function mergeInto(list){
+  for(const s of list){if(!s||!s.id)continue;const k=lib.findIndex(x=>x.id===s.id);if(k<0)lib.push(s);else if((s.saved||0)>(lib[k].saved||0))lib[k]=s}
+}
+function writeLocal(){try{localStorage.setItem(KEY,JSON.stringify({stories:lib}))}catch(e){}}
+function save(){
+  if(!state)return;state.saved=Date.now();
+  if(!lib.includes(state)){const k=lib.findIndex(x=>x.id===state.id);if(k>=0)lib[k]=state;else lib.push(state)}
+  writeLocal();pushRemote(state);
+}
+function pushRemote(s){
+  if(!(db&&uid))return;
+  const copy=JSON.parse(JSON.stringify(s));
+  writing=writing.then(async()=>{
+    await db.doc(dpath('h-'+copy.id)).set(copy);
+    await db.doc(dpath('h-index')).set({ids:lib.map(x=>x.id),saved:Date.now()});
+  }).catch(()=>{});
+}
+const saveSoon=(()=>{let t;return()=>{clearTimeout(t);t=setTimeout(save,500)}})();
+async function loadRemote(){
+  await Promise.race([storeReady,new Promise(r=>setTimeout(r,12000))]);
+  if(!(db&&uid))return;
+  const T=p=>Promise.race([p,new Promise((_,j)=>setTimeout(()=>j(0),10000))]);
+  try{
+    const out=[];
+    const ix=await T(db.doc(dpath('h-index')).get());
+    if(ix&&ix.exists){
+      const ids=arr(ix.data().ids);
+      await Promise.all(ids.map(async id=>{try{const d=await T(db.doc(dpath('h-'+id)).get());if(d&&d.exists){const o=JSON.parse(JSON.stringify(d.data()));if(o&&o.id)out.push(fixup(o))}}catch(e){}}));
+    }
+    try{const d=await T(db.doc(dpath('partie')).get());if(d&&d.exists){const o=JSON.parse(JSON.stringify(d.data()));if(o&&o.hero&&!lib.some(x=>x.fromOld)&&!out.some(x=>x.fromOld)){const s=fromV1(o);s.fromOld=true;out.push(s)}}}catch(e){}
+    mergeInto(out);writeLocal();if($('home').classList.contains('on'))renderHome();
+  }catch(e){}
+}
+
+/* ---------- consignes au narrateur ---------- */
+function rulesText(s){
+  const r=s.rules;
+  const len={court:'80 à 140 mots',moyen:'120 à 260 mots',long:'250 à 450 mots'}[r.length]||'120 à 260 mots';
+  const succ=r.success==='always'
+    ?'1. Le héros réussit toujours ce qu’il tente. Tu ne fais jamais échouer son action. Les réactions du monde peuvent varier, jamais le succès.'
+    :'1. Les actions du héros peuvent échouer ou avoir des conséquences, de façon crédible, selon sa situation, ses compétences et le contexte. Ne rends jamais l’échec arbitraire ni humiliant.';
+  const dth=r.death==='revive'
+    ?'3. Les ennemis et les dangers peuvent blesser le héros : chaque coup reçu figure dans effets.pv (nombre négatif). N’oublie aucun coup. Ne décris jamais sa mort : le jeu gère les PV.'
+    :'3. Les dangers peuvent blesser gravement le héros : chaque coup reçu figure dans effets.pv (nombre négatif). Si ses PV tombent à 0 il meurt vraiment et l’histoire s’arrête. Ne le tue jamais toi-même par le récit : passe toujours par les PV, et laisse-lui des occasions de fuir ou d’éviter le pire.';
+  return `Tu es le narrateur d’un jeu de rôle textuel totalement libre, en français. Aucun dé, aucun jet, aucun jargon de règles. Le joueur incarne un héros qu’il a lui-même défini. Tout est possible : aucun genre, aucun monde, aucune compétence n’est interdit par principe, tant que le joueur le décide. Le héros et le monde sont décrits plus bas.
+
+STYLE
+- Écris à la deuxième personne du pluriel (« vous »), au présent.
+- Phrases courtes, paragraphes d’une à trois lignes, rythme de roman, sens du détail (sons, odeurs, lumière). ${len} par tour.
+- Panneau d’annonce (interface bleue qui s’adresse au héros) : encadre-le ainsi, chaque balise seule sur sa ligne :
+[SYSTÈME]
+texte
+[/SYSTÈME]
+  Réserve-le aux annonces importantes (compétence, quête, niveau, objet rare), pas à chaque tour.
+- Dialogues entre guillemets « ». Une ligne contenant seulement --- sépare deux scènes. *texte* pour l’italique.
+- Termine toujours sur une situation ouverte qui appelle une décision.
+
+RÈGLES ABSOLUES
+${succ}
+2. Les compétences et sorts du héros fonctionnent exactement comme décrits, même s’ils sont surpuissants. Ne les limite pas, ne les retire pas.
+${dth}
+4. Sorts et pouvoirs coûtent du mana : le coût indiqué sur le sort s’il existe, sinon 5 à 30 % du mana max selon la puissance (effets.mana négatif). Le mana peut se restaurer (repos, objet, rituel) : effets.mana positif.
+5. Ne décide jamais à la place du joueur de ce que le héros dit, pense ou ressent au-delà de ce qu’il a écrit.
+6. Le monde est vivant et autonome : les personnages ont leurs propres buts, des événements surviennent sans le héros. Crée des personnages nommés avec une vraie personnalité et fais revenir ceux déjà rencontrés.
+7. Reste cohérent avec HÉROS, ÉTAT, MONDE, CHRONIQUE et DERNIERS ÉCHANGES (lieux, objets, personnages, quêtes). Si le joueur a modifié sa fiche, ce qui est écrit dans HÉROS et ÉTAT fait foi.
+8. Un message du joueur marqué [HORS-JEU] est une instruction pour toi (changer le ton, corriger une erreur, modifier le monde, ajouter un élément) : applique-la, ne la joue pas comme une action du héros, confirme en une phrase puis reprends le récit.
+9. Un message du joueur est toujours accepté tel quel, même s’il est inattendu : intègre-le avec créativité.
+
+CHOIX
+Propose exactement 3 choix courts (8 mots maximum), concrets et différents : un audacieux ou de combat, un social ou rusé, un d’exploration ou de prudence. Le joueur peut aussi écrire une action libre.
+
+FORMAT DE RÉPONSE
+D’abord le récit. Puis une ligne contenant exactement ===DATA=== suivie d’un objet JSON valide, sans balise de code :
+{"choix":["…","…","…"],"effets":{"pv":0,"mana":0,"or":0,"xp":0,"objets_gagnes":[{"nom":"…","description":"…","quantite":1,"emplacement":"tete|main|autre|corps|pieds|anneau ou vide"}],"objets_perdus":["nom exact"],"competences":[{"nom":"…","description":"…"}],"sorts":[{"nom":"…","description":"…","cout":0}],"personnages":[{"nom":"…","role":"…","attitude":"allié|neutre|hostile"}],"lieu":"nom du lieu actuel","quetes":[{"titre":"…","description":"…","statut":"en cours|terminée|échouée"}],"codex":[{"titre":"…","texte":"…"}],"monde":"","titre":""},"resume":"une phrase qui résume ce tour pour la chronique"}
+Mets 0, "" ou des listes vides quand rien ne change. xp de 5 à 40 pour un exploit ou une découverte. "emplacement" seulement pour un objet que le héros équipe tout de suite. "codex" pour une information de monde importante à retenir. "monde" et "titre" uniquement au tout début, si aucun univers n’était défini.`;
+}
+const lst=(a,f)=>a.length?a.map(f).join(' ; '):'aucun';
+function prompt(action){
+  const s=state,h=s.hero,w=s.world;
+  const eq=SLOTS.filter(x=>s.equip[x[0]]).map(x=>x[1]+' : '+s.equip[x[0]]).join(' ; ')||'rien';
+  return rulesText(s)+
+  '\n\nMONDE\n'+(w.lore.trim()?w.lore.trim().slice(0,14000):'(aucun univers défini par le joueur : invente-le)')+
+  (w.tone?'\nGenre et ton : '+w.tone:'')+
+  (w.premise?'\nPrémisse de l’histoire : '+w.premise:'')+
+  (w.laws.trim()?'\n\nLOIS DU MONDE FIXÉES PAR LE JOUEUR (prioritaires sur tout)\n'+w.laws.trim().slice(0,5000):'')+
+  (s.rules.bonus.trim()?'\n\nCONSIGNES PERMANENTES DU JOUEUR\n'+s.rules.bonus.trim().slice(0,2000):'')+
+  '\n\nHÉROS\nNom : '+h.name+
+  (h.gender?'\nGenre : '+h.gender:'')+(h.age?'\nÂge : '+h.age:'')+(h.race?'\nRace : '+h.race:'')+(h.cls?'\nClasse ou métier : '+h.cls:'')+
+  '\nOrigine : '+(h.origin||'non précisée')+(h.look?'\nApparence : '+h.look:'')+(h.trait?'\nCaractère : '+h.trait:'')+
+  '\nCompétences : '+lst(h.skills,k=>k.n+(k.d?' — '+k.d:''))+
+  '\nSorts et pouvoirs : '+lst(h.spells,k=>k.n+(k.c?' ('+k.c+' mana)':'')+(k.d?' — '+k.d:''))+
+  '\nNiveau : '+s.level+
+  '\n\nÉTAT\nPV : '+s.hp+'/'+hpM()+' | Mana : '+s.mana+'/'+mpM()+' | Or : '+s.gold+
+  '\nLieu : '+(s.location||'inconnu')+
+  '\nÉquipé : '+eq+
+  '\nSac : '+lst(s.items,i=>i.n+(i.q>1?' x'+i.q:'')+(i.d?' ('+i.d+')':''))+
+  '\nPersonnages connus : '+lst(s.npcs,p=>p.n+' ('+[p.r,p.a].filter(Boolean).join(', ')+')')+
+  '\nQuêtes : '+lst(s.quests,q=>q.t+' ['+q.s+']'+(q.d?' : '+q.d:''))+
+  (s.notes.length?'\nNotes du codex : '+s.notes.slice(-12).map(n=>n.n+(n.x?' — '+n.x.slice(0,200):'')).join(' ; '):'')+
+  '\n\nCHRONIQUE (du plus ancien au plus récent)\n'+(s.chronicle.length?s.chronicle.slice(-50).map(c=>'- '+c).join('\n'):'(début de la partie)')+
+  '\n\nDERNIERS ÉCHANGES\n'+(s.recent.length?s.recent.map(r=>'Joueur : '+r.a+'\nRécit : '+r.n).join('\n\n'):'(aucun)')+
+  (s.note?'\n\nNOTE DU JEU\n'+s.note:'')+
+  '\n\nACTION DU JOUEUR\n'+action;
+}
+function opening(s){
+  const w=s.world;let t='[DÉBUT DE LA PARTIE] ';
+  if(!w.lore.trim())t+='Aucun univers n’est défini : invente-le toi-même '+(w.premise||w.tone?'à partir de la prémisse et du ton':'librement, de façon originale')+', et donne-en un résumé de 200 à 400 mots dans effets.monde, avec un titre court dans effets.titre. ';
+  else if(!s.title)t+='Donne un titre court à l’histoire dans effets.titre. ';
+  t+='Ouvre l’aventure : présente le héros dans son monde et place-le devant une première situation '+(w.premise?'conforme à la prémisse. ':'qui donne envie d’agir. ');
+  const e=s.rules.equip;
+  if(e==='ia')t+='Dans effets.objets_gagnes, donne-lui un équipement de départ adapté à son histoire (avec « emplacement » pour ce qui s’équipe) et quelques consommables, sans écraser ce qu’il possède déjà. ';
+  else if(e==='top')t+='Dans effets.objets_gagnes, donne-lui le meilleur équipement possible, légendaire : arme, armure, accessoire (avec « emplacement ») et 3 potions de soin ou de mana. ';
+  else t+='Il ne possède que ce qui est déjà listé dans ÉQUIPÉ et SAC : ne lui donne aucun objet. ';
+  t+='Ajoute une première quête dans effets.quetes si cela s’y prête.';
+  return t;
+}
+
+/* ---------- lecture de la réponse ---------- */
+function visible(t){const i=t.indexOf('===');if(i>=0)t=t.slice(0,i);return t.replace(/\[\/?SYST[ÈE]ME\]/gi,'').replace(/\*+/g,'').trim()||'…'}
+function parse(t){
+  const i=t.indexOf('===DATA===');
+  let story=i>=0?t.slice(0,i):t,rest=i>=0?t.slice(i+10):'';
+  if(i<0){const j=t.lastIndexOf('\n{');if(j>=0&&t.slice(j).includes('"choix"')){story=t.slice(0,j);rest=t.slice(j)}}
+  let data={};const a=rest.indexOf('{'),b=rest.lastIndexOf('}');
+  if(a>=0&&b>a){try{data=JSON.parse(rest.slice(a,b+1))}catch(e){}}
+  return{story:story.replace(/=+\s*$/,'').trim(),data:data&&typeof data==='object'?data:{}};
+}
+function addItem(s,n,d,q){
+  const o=s.items.find(x=>same(x.n,n));
+  if(o){o.q=(o.q||1)+q;if(d&&!o.d)o.d=d}else s.items.push({n,d,q});
+}
+function apply(d){
+  const s=state,e=(d&&typeof d.effets==='object'&&d.effets)||{},fx=[],notes=[];
+  const pv=num(e.pv),mp=num(e.mana),or=num(e.or),xp=num(e.xp);
+  if(pv){s.hp=Math.max(0,Math.min(hpM(),s.hp+pv));fx.push((pv>0?'+':'−')+Math.abs(pv)+' PV')}
+  if(mp){s.mana=Math.max(0,Math.min(mpM(),s.mana+mp));fx.push((mp>0?'+':'−')+Math.abs(mp)+' mana')}
+  if(or){s.gold=Math.max(0,s.gold+or);fx.push((or>0?'+':'−')+Math.abs(or)+' or')}
+  for(const o of arr(e.objets_gagnes)){
+    const n=str(o&&o.nom);if(!n)continue;const d2=str(o.description),q=Math.max(1,num(o.quantite)||1),sl=str(o.emplacement).toLowerCase();
+    if(SLOTKEYS.includes(sl)&&!s.equip[sl])s.equip[sl]=n;else addItem(s,n,d2,q);
+    fx.push('+ '+n+(q>1?' x'+q:''));
+  }
+  for(const o of arr(e.objets_perdus)){
+    const n=str(o);if(!n)continue;
+    const k=s.items.findIndex(x=>same(x.n,n));
+    if(k>=0){if((s.items[k].q||1)>1)s.items[k].q--;else s.items.splice(k,1);fx.push('− '+n)}
+    else{const sl=SLOTKEYS.find(x=>s.equip[x]&&same(s.equip[x],n));if(sl){s.equip[sl]='';fx.push('− '+n)}}
+  }
+  for(const c of arr(e.competences)){const n=str(c&&c.nom);if(!n||s.hero.skills.some(x=>same(x.n,n)))continue;s.hero.skills.push({n,d:str(c.description)});fx.push('Compétence : '+n)}
+  for(const c of arr(e.sorts)){const n=str(c&&c.nom);if(!n||s.hero.spells.some(x=>same(x.n,n)))continue;s.hero.spells.push({n,d:str(c.description),c:Math.max(0,num(c.cout))});fx.push('Sort : '+n)}
+  for(const p of arr(e.personnages)){const n=str(p&&p.nom);if(!n)continue;const o=s.npcs.find(x=>same(x.n,n));const r=str(p.role),a=str(p.attitude);if(o){if(r)o.r=r;if(a)o.a=a}else{s.npcs.push({n,r,a});fx.push('Rencontre : '+n)}}
+  const lieu=str(e.lieu);if(lieu&&!same(lieu,s.location||'')){s.location=lieu;if(!s.places.some(x=>same(x.n,lieu)))s.places.push({n:lieu,x:''});fx.push('Lieu : '+lieu)}
+  for(const q of arr(e.quetes)){
+    const t=str(q&&q.titre);if(!t)continue;
+    const raw=str(q.statut),st=/termin/i.test(raw)?'terminée':/chou|rat/i.test(raw)?'échouée':'en cours';
+    const o=s.quests.find(x=>same(x.t,t));
+    if(o){if(o.s!==st){o.s=st;fx.push((st==='terminée'?'Quête terminée : ':st==='échouée'?'Quête échouée : ':'Quête : ')+t)}if(!o.d&&str(q.description))o.d=str(q.description)}
+    else{s.quests.push({t,d:str(q.description),s:st});fx.push((st==='terminée'?'Quête terminée : ':st==='échouée'?'Quête échouée : ':'Quête : ')+t)}
+  }
+  for(const c of arr(e.codex)){const n=str(c&&c.titre);if(!n)continue;const x=long(c.texte);const o=s.notes.find(k=>same(k.n,n));if(o)o.x=x||o.x;else{s.notes.push({n,x});fx.push('Codex : '+n)}}
+  const mo=long(e.monde);if(mo&&!s.world.lore.trim()){s.world.lore=mo.slice(0,6000);fx.push('Monde créé')}
+  const ti=str(e.titre);if(ti&&(!s.title||s.autoTitle)){s.title=ti.slice(0,80);s.autoTitle=false}
+  if(s.hp<=0){
+    if(s.rules.death==='revive'){
+      s.hp=Math.ceil(hpM()/2);s.mana=Math.max(s.mana,Math.ceil(mpM()/2));
+      notes.push('Vos PV sont tombés à 0. Dans cette histoire, la mort n’est jamais une fin : vous vous relevez avec '+s.hp+' PV.');
+      s.note='Le héros vient de tomber à 0 PV puis s’est relevé avec '+s.hp+' PV (règle du jeu : aucune mort définitive). Intègre ce retour dans le récit sans lui faire perdre ses objets.';
+      s.chronicle.push('Le héros est tombé au combat, puis s’est relevé.');
+    }else{
+      s.dead=true;s.hp=0;
+      notes.push('Votre héros est mort. L’histoire s’arrête ici.');
+      s.chronicle.push('Le héros est mort.');
+    }
+  }
+  if(xp>0){s.xp+=xp;fx.push('+'+xp+' XP');while(s.xp>=s.level*100){s.xp-=s.level*100;s.level++;s.hp=hpM();s.mana=mpM();notes.push('Niveau '+s.level+' atteint. PV et mana entièrement restaurés.');s.chronicle.push('Le héros atteint le niveau '+s.level+'.')}}
+  const r=str(d&&d.resume);if(r)s.chronicle.push(r);
+  s.chronicle=s.chronicle.slice(-80);
+  return{fx,notes};
+}
+function choicesFrom(d){const c=arr(d.choix).map(str).filter(Boolean).slice(0,3);return c.concat(FALLBACK.filter(f=>!c.includes(f))).slice(0,3)}
+
+/* ---------- affichage du récit ---------- */
+function fmt(box,text){
+  let cur=box;
+  for(const raw of text.split('\n')){
+    const l=raw.trim();
+    if(/^\[SYST[ÈE]ME\]$/i.test(l)){cur=el('div','sys');cur.append(el('b',null,'SYSTÈME'));box.append(cur);continue}
+    if(/^\[\/SYST[ÈE]ME\]$/i.test(l)){cur=box;continue}
+    if(!l)continue;
+    if(/^[-—_*]{3,}$/.test(l)){cur.append(el('hr'));continue}
+    const p=el('p');
+    l.replace(/\*\*([^*]+)\*\*/g,'*$1*').split(/\*([^*]+)\*/).forEach((part,i)=>{if(!part)return;if(i%2)p.append(el('em',null,part));else p.append(part)});
+    cur.append(p);
+  }
+}
+function renderStats(){
+  const s=state;$('g-who').textContent=s.hero.name+' · niv. '+s.level+(s.title?' · '+s.title:'');
+  const hm=hpM(),mm=mpM();
+  $('g-hp').textContent=s.hp+'/'+hm;$('g-hpb').style.width=Math.min(100,s.hp/hm*100)+'%';
+  $('g-mp').textContent=s.mana+'/'+mm;$('g-mpb').style.width=(mm?Math.min(100,s.mana/mm*100):0)+'%';
+  $('g-gold').textContent=s.gold+' or';
+}
+function renderLog(){
+  const L=$('g-log');L.textContent='';let lastStory=null;
+  for(const m of state.log){
+    if(m.t==='you'){L.append(el('div','you'+(m.o?' ooc':''),(m.o?'Hors-jeu : ':'')+m.x));continue}
+    if(m.t==='sys'){const d=el('div','sys');d.append(el('b',null,'SYSTÈME'),el('p',null,m.x));L.append(d);continue}
+    const d=el('div','story');fmt(d,m.x);L.append(d);lastStory=d;
+    if(m.fx&&m.fx.length){const f=el('div','fx');for(const x of m.fx)f.append(el('span',/^[−-]/.test(x)?'neg':'',x));L.append(f)}
+  }
+  if(state.dead&&!busy){
+    const d=el('div','problem');d.append(el('p',null,'Fin de l’histoire. Vous pouvez revenir avant le coup fatal ou relever le héros.'));
+    const r=el('div','btns');
+    if(snap){const b=btn('Revenir avant le coup fatal');b.onclick=()=>{state=JSON.parse(snap);snap=null;renderAll();dock(false)};r.append(b)}
+    const b2=btn('Relever le héros','btn main');b2.onclick=()=>{state.dead=false;state.hp=Math.ceil(hpM()/2);state.choices=choicesFrom({});save();renderAll()};
+    r.append(b2);d.append(r);L.append(d);
+  }else if(!busy&&state.choices.length){
+    const c=el('div','choices');
+    state.choices.forEach((x,k)=>{const b=el('button');b.type='button';b.append(el('b',null,String(k+1)),document.createTextNode(x));b.onclick=()=>play(x,x);c.append(b)});
+    L.append(c);
+    if(snap&&last){const r=el('button','again','Réécrire ce passage autrement');r.type='button';r.onclick=regen;L.append(r)}
+  }
+  return lastStory;
+}
+function renderAll(){renderStats();dock(false);return renderLog()}
+function problem(text,retry){
+  const d=el('div','problem');d.append(el('p',null,text));
+  if(retry){const b=btn('Réessayer');b.onclick=()=>{d.remove();retry()};d.append(b)}
+  $('g-log').append(d);d.scrollIntoView({block:'nearest'});
+}
+function msg(c){return({not_granted:'Le narrateur n’a pas l’autorisation d’utiliser Claude. Rechargez la page et acceptez la demande pour jouer.',sampling_disabled:'Claude n’est pas disponible pour ce compte.',rate_limited:'Limite gratuite atteinte ou trop de demandes. Réessayez dans un moment (les quotas se renouvellent chaque jour).',network:'Connexion impossible. Vérifiez votre réseau, puis réessayez.',refused:'Le narrateur a refusé cette action. Reformulez-la autrement.',session_expired:'Votre session a expiré. Reconnectez-vous, puis réessayez.',prompt_too_large:'L’histoire est trop longue pour un seul envoi. Raccourcissez l’univers dans Menu, Monde et règles.'})[c]||'Le récit a été coupé. Réessayez.'}
+const FINAL=['not_granted','sampling_disabled','not_declared','capability_disabled','capability_removed'];
+function dock(on){$('game').classList.toggle('busy',on);$('g-input').disabled=on||!!(state&&state.dead)}
+
+/* ---------- appel à l’IA ---------- */
+async function narrator(){
+  if(C&&C.use){
+    const s=sample||await use('sample',20000);if(s)sample=s;
+    return s?(text,o)=>s(text,{cache:false,signal:o.signal,onText:o.onText}):null;
+  }
+  if(PROXY)return async(text,o)=>{
+    let r;
+    try{r=await fetch(PROXY,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({prompt:text}),signal:o.signal})}
+    catch(e){throw{code:e&&e.name==='AbortError'?'cancelled':'network'}}
+    if(!r.ok)throw{code:r.status===429?'rate_limited':'error'};
+    const j=await r.json().catch(()=>({}));
+    if(o.onText)o.onText({text:j.text||''});
+    return{text:j.text||''};
+  };
+  return null;
+}
+async function play(action,shown,isOoc){
+  if(busy||!state)return;
+  const ask=await narrator();
+  if(!ask){problem('Le narrateur IA n’est pas disponible ici.',()=>play(action,shown,isOoc));return}
+  busy=true;snap=JSON.stringify(state);last={action,shown,isOoc};
+  if(shown)state.log.push({t:'you',x:shown,o:!!isOoc});
+  state.choices=[];renderLog();
+  const live=el('div','live','…');$('g-log').append(live);live.scrollIntoView({block:'start'});
+  dock(true);ctl=new AbortController();
+  try{
+    const r=await ask(prompt(isOoc?'[HORS-JEU] '+action:action),{signal:ctl.signal,onText:({text})=>{live.textContent=visible(text)}});
+    const {story,data}=parse(r.text);
+    if(!story)throw{code:'empty_completion'};
+    state.note='';
+    const res=apply(data);
+    state.recent.push({a:isOoc?'[HORS-JEU] '+shown:(shown||'(début de l’aventure)'),n:story.slice(0,1800)});state.recent=state.recent.slice(-4);
+    state.log.push({t:'story',x:story,fx:res.fx});
+    for(const n of res.notes)state.log.push({t:'sys',x:n});
+    state.log=state.log.slice(-40);
+    state.choices=state.dead?[]:choicesFrom(data);
+    busy=false;save();
+    const st=renderAll();if(st)st.scrollIntoView({block:'start'});
+    if(pan)renderPanel();
+  }catch(e){
+    state=JSON.parse(snap);snap=null;busy=false;{const k=lib.findIndex(x=>x.id===state.id);if(k>=0)lib[k]=state}renderAll();
+    const code=e&&e.code;
+    if(code==='cancelled'){if(shown)$('g-input').value=shown;else problem('Le récit a été interrompu.',()=>play(action,shown,isOoc))}
+    else problem(msg(code),FINAL.includes(code)?null:()=>play(action,shown,isOoc));
+  }finally{busy=false;dock(false);ctl=null}
+}
+function regen(){if(busy||!snap||!last)return;state=JSON.parse(snap);play(last.action,last.shown,last.isOoc)}
+
+/* ---------- écrans ---------- */
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));window.scrollTo(0,0)}
+function startGame(isNew){
+  closePanel();show('game');renderAll();const lg=$('log');lg.scrollTop=lg.scrollHeight;
+  if(!isNew&&!state.log.some(m=>m.t==='story'))problem('L’aventure n’a pas encore commencé.',()=>play(opening(state),null));
+}
+function when(t){const d=Math.floor((Date.now()-t)/86400000);return d<=0?'aujourd’hui':d===1?'hier':'il y a '+d+' jours'}
+function renderHome(){
+  const box=$('h-list');box.textContent='';
+  const list=lib.filter(s=>!s.deleted).sort((a,b)=>(b.saved||0)-(a.saved||0));
+  if(!list.length)box.append(el('p','mute','Aucune histoire pour l’instant. Créez la première.'));
+  for(const s of list){
+    const row=el('div','story-row'),c=el('button','story-card');c.type='button';
+    c.append(el('b',null,s.title||'Histoire sans titre'),el('small',null,s.hero.name+' · niveau '+s.level+(s.location?' · '+s.location:'')),el('small',null,'Jouée '+when(s.saved||s.created||Date.now())));
+    c.onclick=()=>{state=s;snap=null;last=null;startGame(false)};
+    const d=btn('Supprimer','btn del');
+    d.onclick=()=>{if(d.dataset.sure){tomb(s);renderHome()}else{d.dataset.sure='1';d.textContent='Confirmer ?'}};
+    row.append(c,d);box.append(row);
+  }
+}
+function tomb(s){
+  const k=lib.findIndex(x=>x.id===s.id);const t={v:2,id:s.id,deleted:true,fromOld:s.fromOld,saved:Date.now()};
+  if(k>=0)lib[k]=t;writeLocal();pushRemote(t);
+}
+
+/* ---------- création ---------- */
+function chips(box,name,opts,def){
+  opts.forEach(([v,t],i)=>{const l=el('label'),inp=el('input');inp.type='radio';inp.name=name;inp.value=v;if(v===def||(!def&&!i))inp.checked=true;l.append(inp,el('span',null,t));box.append(l)});
+  return()=>(document.querySelector('input[name='+name+']:checked')||{}).value;
+}
+const getTpl=chips($('f-tpls'),'tpl',TPLS.map(t=>[t.id,t.n]),'libre');
+const getSucc=chips($('r-success'),'rsucc',RSUCC,'always');
+const getDeath=chips($('r-death'),'rdeath',RDEATH,'revive');
+const getLen=chips($('r-length'),'rlen',RLEN,'moyen');
+const getEq=chips($('s-equip'),'req',REQ,'ia');
+$('f-tpls').addEventListener('change',()=>{
+  const t=TPLS.find(x=>x.id===getTpl());if(!t)return;
+  $('f-lore').value=t.lore;$('f-tone').value=t.tone||'';$('f-premise').value=t.premise||'';
+  if(t.lore)document.querySelector('#create details').open=true;
+});
+const lines=t=>t.split('\n').map(l=>l.trim()).filter(Boolean);
+function parseNamed(t,withCost){
+  return lines(t).map(l=>{
+    const i=l.indexOf(':');let n=i>=0?l.slice(0,i).trim():l,d=i>=0?l.slice(i+1).trim():'',c=0;
+    if(withCost){const m=n.match(/\(\s*(\d+)\s*(?:mana|mp|pm)?\s*\)\s*$/i);if(m){c=Number(m[1]);n=n.replace(m[0],'').trim()}}
+    const o={n:n.slice(0,80),d:d.slice(0,600)};if(withCost)o.c=c;return o;
+  }).filter(x=>x.n);
+}
+function parseItems(t){
+  return lines(t).map(l=>{let q=1;const m=l.match(/^(.*?)\s*(?:x|×)\s*(\d+)\s*$/i);if(m){l=m[1];q=Number(m[2])}const i=l.indexOf(':');return{n:(i>=0?l.slice(0,i):l).trim().slice(0,80),d:i>=0?l.slice(i+1).trim().slice(0,300):'',q:Math.max(1,q)}}).filter(x=>x.n);
+}
+function resetForm(){
+  for(const id of ['f-title','f-premise','f-tone','f-lore','f-laws','h-name','h-gender','h-age','h-race','h-cls','h-origin','h-look','h-trait','h-skills','h-spells','s-items','r-bonus'])$(id).value='';
+  $('s-hp').value=100;$('s-mp').value=100;$('s-lv').value=1;$('s-gold').value=0;$('c-err').textContent='';
+  document.querySelector('#f-tpls input[value=libre]').checked=true;
+  for(const [n,v] of [['rsucc','always'],['rdeath','revive'],['rlen','moyen'],['req','ia']])document.querySelector('input[name='+n+'][value='+v+']').checked=true;
+  document.querySelector('#create details').open=false;
+}
+$('b-born').onclick=()=>{
+  const err=$('c-err'),name=$('h-name').value.trim();
+  if(!name){err.textContent='Donnez un nom à votre héros.';$('h-name').focus();return}
+  err.textContent='';
+  const g=n=>$(n).value.trim();
+  const hp=Math.max(1,num($('s-hp').value)||100),mp=Math.max(0,num($('s-mp').value));
+  const s=blank({title:g('f-title'),
+    world:{lore:g('f-lore'),laws:g('f-laws'),premise:g('f-premise'),tone:g('f-tone')},
+    rules:{success:getSucc(),death:getDeath(),length:getLen(),bonus:g('r-bonus'),equip:getEq()},
+    hero:{name,gender:g('h-gender'),age:g('h-age'),race:g('h-race'),cls:g('h-cls'),origin:g('h-origin'),look:g('h-look'),trait:g('h-trait'),skills:parseNamed($('h-skills').value,false),spells:parseNamed($('h-spells').value,true)},
+    hpMax:hp,manaMax:mp,gold:Math.max(0,num($('s-gold').value)),level:Math.max(1,num($('s-lv').value)||1),items:parseItems($('s-items').value)});
+  state=s;snap=null;last=null;save();startGame(true);play(opening(s),null);
+};
+$('b-back').onclick=()=>{if(state&&lib.includes(state)&&state.log.length)startGame(false);else{renderHome();show('home')}};
+$('b-new').onclick=()=>{resetForm();state=null;show('create')};
+$('b-imp').onclick=()=>{
+  const b=$('b-imp');
+  try{
+    const o=JSON.parse($('h-imp-t').value);let s;
+    if(o&&o.v===2&&o.hero)s=fixup(o);else if(o&&o.hero&&o.hero.skill)s=fromV1(o);else throw 0;
+    s.id=uidn();s.saved=Date.now();lib.push(s);writeLocal();pushRemote(s);$('h-imp-t').value='';renderHome();b.textContent='Importée';
+  }catch(e){b.textContent='Sauvegarde illisible'}
+};
+
+/* ---------- saisie ---------- */
+$('g-say').addEventListener('submit',e=>{
+  e.preventDefault();const v=$('g-input').value.trim();if(!v||busy||state.dead)return;
+  $('g-input').value='';const o=ooc;ooc=false;$('b-ooc').setAttribute('aria-pressed','false');$('g-input').placeholder='Écrivez votre action…';
+  play(v,v,o);
+});
+$('g-input').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&matchMedia('(pointer:fine)').matches){e.preventDefault();$('g-say').requestSubmit()}});
+$('b-ooc').onclick=()=>{ooc=!ooc;$('b-ooc').setAttribute('aria-pressed',String(ooc));$('g-input').placeholder=ooc?'Parlez au narrateur : ton, correction, ajout au monde…':'Écrivez votre action…';$('g-input').focus()};
+$('b-stop').onclick=()=>{if(ctl)ctl.abort()};
+
+/* ---------- fenêtre du menu ---------- */
+function openSheet(title,build){$('s-title').textContent=title;const b=$('s-body');b.textContent='';build(b);$('sheet').classList.add('on');$('b-close').focus()}
+function closeSheet(){$('sheet').classList.remove('on')}
+$('b-close').onclick=closeSheet;
+$('sheet').addEventListener('click',e=>{if(e.target.id==='sheet')closeSheet()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet()});
+
+/* ---------- panneaux modifiables ---------- */
+const ICONS={
+  recit:'<path d="M4 5h11a3 3 0 0 1 3 3v11H7a3 3 0 0 1-3-3z"/><path d="M8 9h6M8 13h6"/>',
+  perso:'<path d="M12 3c-3 0-5 2-5 5 0 2 1 3 1 5l-3 5h14l-3-5c0-2 1-3 1-5 0-3-2-5-5-5z"/>',
+  equip:'<path d="M5 19 17 7M14 4h6v6M19 19 7 7M10 4H4v6"/>',
+  quetes:'<path d="M6 4h10a2 2 0 0 1 2 2v13l-3-2-3 2-3-2-3 2V6a2 2 0 0 1 2-2z"/><path d="M9 9h6M9 12h4"/>',
+  codex:'<path d="M5 4h9l5 5v11H5z"/><path d="M14 4v5h5M8 13h8M8 16h6"/>',
+  menu:'<circle cx="6" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="18" cy="12" r="1.5"/>'
+};
+const NAV=[['recit','Récit'],['perso','Perso'],['equip','Équip.'],['quetes','Quêtes'],['codex','Codex'],['menu','Menu']];
+const SUBS={perso:[['apercu','Aperçu'],['comp','Compétences'],['sorts','Sorts']],quetes:[['en cours','En cours'],['terminée','Terminées'],['échouée','Échouées']],codex:[['pers','Personnages'],['lieux','Lieux'],['notes','Notes'],['chro','Chronique']]};
+const TITLES={perso:'Personnage',equip:'Équipement',quetes:'Quêtes',codex:'Codex'};
+function renderNav(){
+  const n=$('nav');n.textContent='';
+  for(const [k,t] of NAV){
+    const b=el('button',(pan?pan.tab===k:k==='recit')?'on':'');b.type='button';
+    b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true">'+ICONS[k]+'</svg>';b.append(t);
+    b.onclick=()=>{if(k==='recit')closePanel();else if(k==='menu')openMenu();else openPanel(k)};
+    n.append(b);
+  }
+}
+function openPanel(tab){pan={tab,sub:SUBS[tab]?SUBS[tab][0][0]:null};renderPanel()}
+function closePanel(){pan=null;$('panel').classList.remove('on');renderNav()}
+function changed(){saveSoon();if(state)renderStats()}
+function field(parent,label,obj,key,o){
+  o=o||{};
+  const w=el('div');w.append(el('label','k',label));
+  const i=el(o.area?'textarea':'input');if(o.area)i.rows=o.rows||2;
+  if(o.num){i.type='number';i.inputMode='numeric';i.min=o.min==null?0:o.min}
+  i.value=obj[key]==null?'':obj[key];if(o.list){i.setAttribute('list',o.list)}
+  i.oninput=()=>{let v=i.value;if(o.num)v=v===''?0:Number(v);obj[key]=v;if(o.on)o.on();changed()};
+  i.setAttribute('aria-label',label);w.append(i);parent.append(w);return i;
+}
+function listEd(parent,a,fields,addLabel,mk,filter){
+  const box=el('div');parent.append(box);
+  const draw=()=>{
+    box.textContent='';
+    a.forEach((it,i)=>{
+      if(filter&&!filter(it))return;
+      const row=el('div','lrow');
+      for(const f of fields){
+        let inp;
+        if(f.sel){inp=el('select');for(const [v,t] of f.sel){const o=el('option',null,t);o.value=v;inp.append(o)}inp.value=it[f.k];inp.onchange=()=>{it[f.k]=inp.value;changed();draw()}}
+        else{
+          inp=el(f.area?'textarea':'input');if(f.area)inp.rows=2;
+          if(f.num){inp.type='number';inp.inputMode='numeric';inp.min=0}
+          inp.value=it[f.k]==null?'':it[f.k];
+          inp.oninput=()=>{it[f.k]=f.num?(inp.value===''?0:Number(inp.value)):inp.value;changed()};
+        }
+        inp.placeholder=f.ph;inp.setAttribute('aria-label',f.ph);row.append(inp);
+      }
+      const d=btn('Supprimer','btn del');d.onclick=()=>{a.splice(i,1);changed();draw()};row.append(d);box.append(row);
+    });
+    const ad=btn(addLabel);ad.onclick=()=>{a.push(mk());changed();draw();const rows=box.querySelectorAll('.lrow');const l=rows[rows.length-1];if(l){const f=l.querySelector('input,textarea');if(f)f.focus()}};
+    box.append(ad);
+  };
+  draw();
+}
+function renderPanel(){
+  if(!state||!pan)return;
+  const s=state,p=$('panel'),body=$('p-body'),seg=$('p-seg');
+  p.classList.add('on');$('p-title').textContent=TITLES[pan.tab];renderNav();
+  seg.textContent='';body.textContent='';
+  if(SUBS[pan.tab]){for(const [k,t] of SUBS[pan.tab]){const b=btn(t,pan.sub===k?'on':'');b.onclick=()=>{pan.sub=k;renderPanel()};seg.append(b)}}
+  seg.style.display=SUBS[pan.tab]?'flex':'none';
+  const h=s.hero;
+  if(pan.tab==='perso'){
+    if(pan.sub==='apercu'){
+      const c=el('div','card');
+      field(c,'Nom',h,'name',{on:()=>{}});
+      const g=el('div','grid2');field(g,'Genre',h,'gender');field(g,'Âge',h,'age');c.append(g);
+      const g2=el('div','grid2');field(g2,'Race',h,'race');field(g2,'Classe ou métier',h,'cls');c.append(g2);
+      field(c,'Passé et origine',h,'origin',{area:1,rows:3});field(c,'Apparence',h,'look');field(c,'Caractère',h,'trait');
+      body.append(c);
+      const st=el('div','card');
+      const a=el('div','grid2');
+      field(a,'PV',s,'hp',{num:1});field(a,'PV max',s,'hpMax',{num:1,min:1,on:()=>{if(s.hp>hpM())s.hp=hpM()}});
+      field(a,'Mana',s,'mana',{num:1});field(a,'Mana max',s,'manaMax',{num:1});
+      field(a,'Niveau',s,'level',{num:1,min:1});field(a,'Expérience',s,'xp',{num:1});
+      st.append(a);
+      const bar=el('div','bigbar');bar.append(el('b'));bar.firstChild.style.width=Math.min(100,s.xp/(s.level*100)*100)+'%';
+      st.append(el('p','hint','Prochain niveau à '+(s.level*100)+' XP'),bar);
+      const fl=btn('Soigner complètement');fl.style.marginTop='12px';fl.onclick=()=>{s.hp=hpM();s.mana=mpM();changed();renderPanel()};st.append(fl);
+      body.append(st);
+    }else if(pan.sub==='comp'){
+      body.append(el('p','hint','Compétences du héros. Le narrateur les respecte telles que vous les écrivez.'));
+      listEd(body,h.skills,[{k:'n',ph:'Nom de la compétence'},{k:'d',ph:'Ce qu’elle permet',area:1}],'Ajouter une compétence',()=>({n:'',d:''}));
+    }else{
+      body.append(el('p','hint','Sorts et pouvoirs. Le coût en mana est retiré à chaque usage.'));
+      listEd(body,h.spells,[{k:'n',ph:'Nom du sort'},{k:'c',ph:'Coût en mana',num:1},{k:'d',ph:'Effet',area:1}],'Ajouter un sort',()=>({n:'',c:0,d:''}));
+    }
+  }else if(pan.tab==='equip'){
+    const sl=el('div','slots');
+    for(const [k,t] of SLOTS){const w=el('div');const l=el('label',null,t);const i=el('input');i.value=s.equip[k]||'';i.setAttribute('aria-label',t);i.placeholder='Vide';i.oninput=()=>{s.equip[k]=i.value;changed()};w.append(l,i);sl.append(w)}
+    body.append(sl);
+    body.append(el('h3',null,'Sac à dos'));
+    listEd(body,s.items,[{k:'n',ph:'Objet'},{k:'q',ph:'Quantité',num:1},{k:'d',ph:'Description',area:1}],'Ajouter un objet',()=>({n:'',q:1,d:''}));
+    const g=el('div','card');g.style.marginTop='14px';field(g,'Or',s,'gold',{num:1});body.append(g);
+  }else if(pan.tab==='quetes'){
+    const st=[['en cours','En cours'],['terminée','Terminée'],['échouée','Échouée']];
+    const n=s.quests.filter(q=>q.s===pan.sub).length;
+    if(!n)body.append(el('p','mute','Aucune quête ici.'));
+    listEd(body,s.quests,[{k:'t',ph:'Titre de la quête'},{k:'d',ph:'Description',area:1},{k:'s',ph:'Statut',sel:st}],'Ajouter une quête',()=>({t:'',d:'',s:pan.sub}),q=>q.s===pan.sub);
+  }else{
+    if(pan.sub==='pers'){listEd(body,s.npcs,[{k:'n',ph:'Nom'},{k:'r',ph:'Rôle ou description'},{k:'a',ph:'Attitude',sel:[['',' — '],['allié','Allié'],['neutre','Neutre'],['hostile','Hostile']]}],'Ajouter un personnage',()=>({n:'',r:'',a:'neutre'}))}
+    else if(pan.sub==='lieux'){
+      body.append(el('p','hint','Lieu actuel : '+(s.location||'inconnu')));
+      const c=el('div','card');field(c,'Changer le lieu actuel',s,'location');body.append(c);
+      listEd(body,s.places,[{k:'n',ph:'Nom du lieu'},{k:'x',ph:'Notes',area:1}],'Ajouter un lieu',()=>({n:'',x:''}));
+    }
+    else if(pan.sub==='notes'){body.append(el('p','hint','Informations de monde. Le narrateur les relit à chaque tour.'));listEd(body,s.notes,[{k:'n',ph:'Titre'},{k:'x',ph:'Texte',area:1}],'Ajouter une note',()=>({n:'',x:''}))}
+    else{
+      if(!s.chronicle.length)body.append(el('p','mute','La chronique se remplit au fil de l’histoire.'));
+      const u=el('ul');u.style.paddingLeft='1.1em';for(const c of s.chronicle.slice().reverse())u.append(el('li',null,c));body.append(u);
+    }
+  }
+}
+function openMenu(){
+  openSheet('Menu',b=>{
+    b.append(el('p','mute','L’histoire est sauvegardée automatiquement.'));
+    const r=el('div','btns');
+    const w=btn('Monde et règles','btn main'),h=btn('Mes histoires');r.append(w,h);b.append(r);
+    w.onclick=()=>{closeSheet();openWorld()};
+    h.onclick=()=>{closeSheet();closePanel();save();renderHome();show('home')};
+    b.append(el('h3',null,'Sauvegarde de cette histoire'));
+    const cp=btn('Copier la sauvegarde'),ta=el('textarea'),r3=el('div','btns');
+    ta.rows=3;ta.placeholder='Le texte copié apparaît ici si la copie automatique échoue';ta.setAttribute('aria-label','Sauvegarde');
+    cp.onclick=async()=>{const t=JSON.stringify(state);try{await navigator.clipboard.writeText(t);cp.textContent='Sauvegarde copiée'}catch(e){ta.value=t;ta.select();cp.textContent='Copiez le texte ci-dessous'}};
+    r3.append(cp);b.append(r3,ta);
+  });
+}
+function openWorld(){
+  openSheet('Monde et règles',b=>{
+    const s=state,w=s.world,r=s.rules;
+    b.append(el('p','mute','Le narrateur relit tout cela à chaque tour. Vous pouvez tout changer en pleine partie.'));
+    const f=(label,obj,key,o)=>{const d=el('div');field(d,label,obj,key,o);b.append(d)};
+    f('Titre de l’histoire',s,'title',{on:()=>{s.autoTitle=false}});
+    f('Genre et ton',w,'tone');
+    f('Univers (lore)',w,'lore',{area:1,rows:10});
+    f('Lois du monde',w,'laws',{area:1,rows:4});
+    f('Consignes permanentes au narrateur',r,'bonus',{area:1,rows:3});
+    const sel=(label,key,opts)=>{const d=el('div');d.append(el('label','lab',label));const i=el('select');for(const [v,t] of opts){const o=el('option',null,t);o.value=v;i.append(o)}i.value=r[key];i.onchange=()=>{r[key]=i.value;changed()};d.append(i);b.append(d)};
+    sel('Réussite des actions','success',RSUCC);sel('Mort du héros','death',RDEATH);sel('Longueur des passages','length',RLEN);
+    const ok=btn('Fermer','btn main');ok.style.marginTop='16px';ok.onclick=()=>{save();closeSheet()};b.append(ok);
+  });
+}
+
+/* ---------- démarrage ---------- */
+if(!(C&&C.use)&&PROXY)$('h-note').textContent='Le narrateur est une IA gratuite (Gemini, avec Groq en secours). Les parties sont enregistrées sur cet appareil : utilisez Menu, Copier la sauvegarde pour les déplacer.';
+lib=readLocal();writeLocal();renderHome();renderNav();
+loadRemote();
+}
+</script>
+</body>
+</html>
